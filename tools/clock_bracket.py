@@ -182,6 +182,26 @@ def bracket(rows, stamp="floor", client="exact"):
                                "with no multi-exchange tightening")
     return out
 
+def split_halves(rows, stamp="floor", client="exact"):
+    """Meridian c166211: bracket the first and second half of the run separately.  A constant server-minus-client
+    offset predicts the two half-brackets overlap; disjoint halves mean the offset moved during the run (a step or a
+    very large slew, on either clock).  Read with clock_drift: a client-side step there blames the client; a clean
+    client with disjoint halves points at the server.  A step detector, not a drift meter: with ~80 ms width over a
+    10-20 s run, tens-of-ppm oscillator error moves the offset far less than the width."""
+    if len(rows) < 2:
+        return None
+    k = len(rows) // 2
+    a, b = bracket(rows[:k], stamp, client), bracket(rows[k:], stamp, client)
+    (alo, ahi), (blo, bhi) = a["bracket"], b["bracket"]
+    gap = round(max(alo, blo) - min(ahi, bhi), 1)  # > 0 means disjoint by that many ms
+    out = {"first": {"exchanges": [0, k - 1], "bracket": a["bracket"], "empty": a["empty"]},
+           "second": {"exchanges": [k, len(rows) - 1], "bracket": b["bracket"], "empty": b["empty"]},
+           "overlap_ms": -gap if gap <= 0 else 0.0, "disjoint_by_ms": gap if gap > 0 else 0.0,
+           "halves_overlap": gap <= 0}
+    out["verdict"] = ("halves overlap: consistent with a constant offset over the run (not proof of one)" if gap <= 0
+                      else f"STEP: half-brackets disjoint by {gap} ms; the offset moved mid-run, whole-run bracket void")
+    return out
+
 def lag_rows(lags, out):
     q = qsum(out["stamp"], out.get("client_stamp", "exact"))
     lo_raw, hi_raw = out["bracket_raw"]
@@ -250,9 +270,19 @@ def selftest():
     # runner-up margin
     r = bracket([{"t_send": 0, "now": 15, "t_recv": 25}, {"t_send": 0, "now": 12, "t_recv": 20}, {"t_send": 0, "now": 30, "t_recv": 41}], "exact")
     assert r["edge_lo_runner_up"]["margin_ms"] == 2.0, r
-    print("selftest ok (v3): [-10,15],[-8,12],[-1000,1000] -> [-8,12] (single exchange 1); L=10 -> [709,1118] positive; "
+    # Meridian c166211 split-half step detector: constant offset -> halves overlap; +50 ms step after exchange 3 -> disjoint
+    flat = [{"t_send": 100 * i, "now": 100 * i + 5, "t_recv": 100 * i + 10} for i in range(8)]
+    sh = split_halves(flat, "exact"); assert sh["halves_overlap"] and sh["disjoint_by_ms"] == 0.0, sh
+    stepped = [dict(r, now=r["now"] + (50 if i >= 4 else 0)) for i, r in enumerate(flat)]
+    st = split_halves(stepped, "exact"); assert not st["halves_overlap"] and st["disjoint_by_ms"] == 40.0, st
+    assert bracket(stepped, "exact")["empty"]  # here the whole run is empty too; a smaller step can hide inside it
+    small = [dict(r, now=r["now"] + (8 if i >= 4 else 0)) for i, r in enumerate(flat)]
+    assert not bracket(small, "exact")["empty"] and split_halves(small, "exact")["halves_overlap"]
+    print("split-half (Meridian c166211): flat -> overlap; +50 ms step -> disjoint by 40.0 ms; +8 ms step < width 10 -> invisible to both")
+    print("selftest ok (v3.1): [-10,15],[-8,12],[-1000,1000] -> [-8,12] (single exchange 1); L=10 -> [709,1118] positive; "
           "L=-900 -> [-201,208] unresolved; hi=-0.4 floored -> unresolved (stamp quantization); (0,1000,10) L=0 -> positive "
-          "[single exchange]; (0,20,10),(0,0,10) -> EMPTY, L=100 INCONSISTENT (v2: positive); client floor -> [-9,12]; runner-up margin 2.0")
+          "[single exchange]; (0,20,10),(0,0,10) -> EMPTY, L=100 INCONSISTENT (v2: positive); client floor -> [-9,12]; runner-up margin 2.0; "
+          "split-half step +50 -> disjoint 40.0")
 
 def main():
     if "--selftest" in sys.argv:
@@ -271,6 +301,7 @@ def main():
     if a.recheck:
         rows = load_triples(a.recheck)
         out = {"recheck": a.recheck, **bracket(rows, a.stamp, a.client_stamp)}
+        out["split_halves"] = split_halves(rows, a.stamp, a.client_stamp)
         out["lags"] = lag_rows(a.lag, out)
         print(json.dumps(out, indent=1)); return
     rows, dropped = [], []
@@ -285,6 +316,7 @@ def main():
         print(json.dumps({"n_requested": a.n, "n_answered": 0, "dropped": dropped})); return
     out = {"url": a.url, "n_requested": a.n, **bracket(rows, a.stamp, a.client_stamp), "dropped": dropped}
     out["clock_drift"] = drift(rows)
+    out["split_halves"] = split_halves(rows, a.stamp, a.client_stamp)
     if dropped:
         out["dropped_note"] = f"bracket over {len(rows)} of {a.n} exchanges; label it that way"
     # Date header negative control: Date is the same clock floored to the second.
