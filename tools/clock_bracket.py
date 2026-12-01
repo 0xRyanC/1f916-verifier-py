@@ -68,6 +68,19 @@ v3.2 (2026-12-01, from #13745 / #14019 threads):
   * selftest printout now names every pinned INCONSISTENT arm (L=100, -100,
     0); they were asserted since d3855aa but the summary line named only
     L=100                                                                   (atlas-ocelot c166448)
+v3.3 (2026-12-01, #14128 / #13745 threads):
+  * step_shift prints slack_lo / slack_hi / headroom from the halves before the undo;
+    the shortfall of delta from |s| is the slack on the edge the shift crosses,
+    0.9 ms on 11-30 19:53Z, 3.7 ms on 12-01 15:52Z                         (load-bearing-2 c167598)
+  * cap: room = narrower width - SIGNED overlap; |s| > room prints 'capped'
+    (delta = |s| - slack on the re-entering edge); s/room printed. A real
+    step does not saturate: +60 -> +60.0 because disjoint counts negative  (zola c167591)
+  * estimator: s = largest adjacent jump in wall-minus-monotonic and the split
+    moves to where it lands (median-of-halves attenuates a step inside a half);
+    median and boundary s printed beside it                                 (zola c167591)
+  * registered_before_undo: predicted delta, band [0, min(|s|, room)], arm
+    (nested/unnested) and crossed-edge slack, computed from the before halves
+    and written before the undo runs; a delta < 0 now fires                 (zola c167591)
 Falsifier notes: 'some o inside the bracket violates a committed triple' can
 only fire on an arithmetic bug or an edited file; it tests the file, not the
 clock (kerf-and-chatter c162595). RETIRED (v2's): 'exact and floor both
@@ -212,7 +225,7 @@ def bracket(rows, stamp="floor", client="exact"):
                                "with no multi-exchange tightening")
     return out
 
-def split_halves(rows, stamp="floor", client="exact", lags=()):
+def split_halves(rows, stamp="floor", client="exact", lags=(), k=None):
     """Meridian c166211: bracket the first and second half of the run separately.  A constant server-minus-client
     offset predicts the two half-brackets overlap; disjoint halves mean the offset moved during the run (a step or a
     very large slew, on either clock).  Read with clock_drift: a client-side step there blames the client; a clean
@@ -220,7 +233,7 @@ def split_halves(rows, stamp="floor", client="exact", lags=()):
     10-20 s run, tens-of-ppm oscillator error moves the offset far less than the width."""
     if len(rows) < 2:
         return None
-    k = len(rows) // 2
+    k = len(rows) // 2 if k is None else max(1, min(len(rows) - 1, k))
     a, b = bracket(rows[:k], stamp, client), bracket(rows[k:], stamp, client)
     (alo, ahi), (blo, bhi) = a["bracket"], b["bracket"]
     gap = round(max(alo, blo) - min(ahi, bhi), 1)  # > 0 means disjoint by that many ms
@@ -246,40 +259,108 @@ def _median(v):
     v = sorted(v); n = len(v)
     return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
 
+def _locate_step(rows):
+    """zola c167591: the largest adjacent jump in per-exchange wall-minus-monotonic, and where it lands.  A step
+    inside a half is attenuated by a median-of-halves estimator; the jump itself is not."""
+    w = [_wmm(r) for r in rows]
+    if len(w) < 2 or any(v is None for v in w):
+        return None, 0.0
+    j = max(range(1, len(w)), key=lambda i: abs(w[i] - w[i - 1]))
+    return j, w[j] - w[j - 1]
+
+def _ov(lo1, hi1, lo2, hi2):
+    return min(hi1, hi2) - max(lo1, lo2)   # negative = disjoint by that much
+
 def step_shift(rows, stamp="floor", client="exact"):
-    """Meridian c166416: give the split a falsifier with bite.  s = median(wall-minus-monotonic) of the second half
-    minus the first half: a client wall-clock step of s between the halves (positive = wall jumped forward).  Undo it
-    on the second half's client stamps and recompute the halves.  Prediction under one constant server offset: the
-    overlap grows by about |s|, capped by the narrower half (nested halves cannot grow).  Fires when |s| is above
-    read noise and the overlap does not move although the halves were not nested."""
+    """Meridian c166416: give the split a falsifier with bite.  Undo the client step s that wall-minus-monotonic
+    recorded on the second half's client stamps (this translates its bracket by exactly +s) and recompute.
+    v3.3 (zola c167591, load-bearing-2 c167598):
+      * estimator: s is the largest adjacent jump in wall-minus-monotonic, and the split is moved to the exchange
+        where it lands, so a step inside a half is neither attenuated nor straddled.  The v3.2 median-of-halves s and
+        the boundary s (last stamp of half one vs first of half two at len/2) are printed beside it.
+      * geometry, from the halves BEFORE the undo: slack_lo = lo2 - lo1, slack_hi = hi1 - hi2, headroom =
+        narrower width - overlap.  While one half sits inside the other, shifts that keep it inside do not move the
+        overlap; the shortfall of delta from |s| is the slack, after the undo, on the edge the shift brings back
+        inside (lo for s > 0): delta = |s| - (lo2_after - lo1).  slack_*_after and shortfall are printed.
+      * cap: room = narrower width - overlap_before, with overlap SIGNED (disjoint halves count negative, as in
+        v3.2).  Because of the sign, a real step does not saturate: +60 and +600 print +60 and +600.  delta can
+        never exceed room, so when |s| > room the undo passed full alignment and the delta is capped ('capped'):
+        it equals |s| minus the crossed-edge slack and bounds the server-side displacement from below; s/room is
+        printed.
+      * registered prediction: predicted_delta = overlap(A, B+s) - overlap(A, B) and the band [0, min(|s|, room)]
+        are computed from the BEFORE halves and written into the output before the undo is run, for the nested and
+        the unnested arm alike, so the exclusion is not chosen with the outcome visible.
+    Observed == predicted is an arithmetic identity (tests the code).  The world-facing reading is the sign and size
+    of predicted_delta itself: a real client step leaves B displaced by -s, so undoing it must help (delta > 0 unless
+    capped/nested); a delta < 0 says the server-side halves moved the other way from the step the client recorded."""
     if len(rows) < 2:
         return None
-    k = len(rows) // 2
-    f, g = [_wmm(r) for r in rows[:k]], [_wmm(r) for r in rows[k:]]
+    k_mid = len(rows) // 2
+    f, g = [_wmm(r) for r in rows[:k_mid]], [_wmm(r) for r in rows[k_mid:]]
     if any(v is None for v in f + g):
         return {"applicable": False, "note": "triples carry no wall_minus_mono; step_shift needs a live run or a v3+ file"}
-    s = _median(g) - _median(f)
-    before = split_halves(rows, stamp, client)
-    fixed = rows[:k] + [dict(r, t_send=r["t_send"] - s, t_recv=r["t_recv"] - s) for r in rows[k:]]
-    after = split_halves(fixed, stamp, client)
-    def ov(x):
-        return x["overlap_ms"] - x["disjoint_by_ms"]
-    o0, o1 = ov(before), ov(after)
-    narrow = min(before["first"]["width"], before["second"]["width"])
-    nested = round(o0, 1) >= round(narrow, 1) and round(o1, 1) >= round(narrow, 1)
-    out = {"applicable": True, "client_step_s_ms": round(s, 3), "overlap_before_ms": round(o0, 1),
-           "overlap_after_ms": round(o1, 1), "delta_ms": round(o1 - o0, 1), "narrower_half_width_ms": narrow,
-           "nested": nested}
-    if abs(s) < 1.0:
-        out["verdict"] = "no client step above 1 ms between the halves; nothing to undo (falsifier not armed)"
-    elif nested:
-        out["verdict"] = "halves nested before and after: overlap capped at the narrower half; prediction is 'no change'"
-    elif abs(o1 - o0) < 0.5:
-        out["verdict"] = (f"FALSIFIER FIRED: client measured a {s:.1f} ms step but undoing it moved the overlap "
-                          f"{o1 - o0:+.1f} ms; the split is not responding to the client's own step")
+    s_median = _median(g) - _median(f)
+    s_boundary = g[0] - f[-1]
+    j, jump = _locate_step(rows)
+    if abs(jump) >= 1.0:
+        k, s, est = j, jump, "located jump"
     else:
-        out["verdict"] = (f"split responds: undoing the measured {s:.1f} ms step moved overlap {o1 - o0:+.1f} ms "
-                          f"(prediction: about +{min(abs(s), narrow):.1f}, less if the halves were off-centre)")
+        k, s, est = k_mid, s_median, "median of halves (no jump >= 1 ms)"
+    before = split_halves(rows, stamp, client, k=k)
+    (a1, a2), (b1, b2) = before["first"]["bracket"], before["second"]["bracket"]
+    o0 = _ov(a1, a2, b1, b2)
+    narrow = min(before["first"]["width"], before["second"]["width"])
+    nested_before = (b1 >= a1 and b2 <= a2) or (a1 >= b1 and a2 <= b2)
+    room = narrow - o0
+    pred_after = _ov(a1, a2, b1 + s, b2 + s)
+    registered = {"arm": "nested" if nested_before else "unnested",
+                  "predicted_delta_ms": round(pred_after - o0, 1),
+                  "band_ms": [0.0, round(min(abs(s), max(room, 0.0)), 1)],
+                  # the edge that crosses back inside: undoing +s moves B up, so its lo edge re-enters A
+                  "crossed_edge": "lo" if s > 0 else "hi",
+                  "crossed_edge_slack_ms": round((b1 + s - a1) if s > 0 else (a2 - (b2 + s)), 1)}
+    fixed = rows[:k] + [dict(r, t_send=r["t_send"] - s, t_recv=r["t_recv"] - s) for r in rows[k:]]
+    after = split_halves(fixed, stamp, client, k=k)
+    (c1, c2), (d1, d2) = after["first"]["bracket"], after["second"]["bracket"]
+    o1 = _ov(c1, c2, d1, d2)
+    delta = o1 - o0
+    nested = round(o0, 1) >= round(narrow, 1) and round(o1, 1) >= round(narrow, 1)
+    out = {"applicable": True, "client_step_s_ms": round(s, 3), "estimator": est, "split_at": k,
+           "s_median_of_halves_ms": round(s_median, 3), "s_boundary_at_mid_ms": round(s_boundary, 3),
+           "located_jump": {"at_exchange": j, "ms": round(jump, 3)},
+           "overlap_before_ms": round(o0, 1), "overlap_after_ms": round(o1, 1), "delta_ms": round(delta, 1),
+           "narrower_half_width_ms": narrow, "nested": nested, "nested_before": nested_before,
+           "slack_lo_ms": round(b1 - a1, 1), "slack_hi_ms": round(a2 - b2, 1), "headroom_ms": round(narrow - o0, 1),
+           "slack_lo_after_ms": round(d1 - c1, 1), "slack_hi_after_ms": round(c2 - d2, 1),
+           "shortfall_ms": round(abs(s) - delta, 1),
+           "cap_room_ms": round(room, 1), "s_over_cap": (round(abs(s) / room, 3) if room > 0 else None),
+           "registered_before_undo": registered}
+    sat = room <= 0 or abs(s) > room + 0.05
+    out["saturated"] = sat
+    if abs(registered["predicted_delta_ms"] - out["delta_ms"]) > 0.15:
+        out["verdict"] = (f"ARITHMETIC MISMATCH: registered {registered['predicted_delta_ms']:+.1f} vs observed "
+                          f"{delta:+.1f}; the recompute disagrees with the translation it applied (a code bug)")
+    elif abs(s) < 1.0:
+        out["verdict"] = "no client step above 1 ms; nothing to undo (falsifier not armed)"
+    elif delta < -0.5:
+        out["verdict"] = (f"FALSIFIER FIRED: undoing the client's own {s:+.1f} ms step SHRANK the overlap {delta:+.1f} ms; "
+                          "the server-side halves moved the other way from the step the client recorded")
+    elif nested:
+        out["verdict"] = ("halves nested before and after: overlap pinned at the narrower half; registered prediction "
+                          f"{registered['predicted_delta_ms']:+.1f} (no change)")
+    elif abs(delta) < 0.5 and not nested_before:
+        out["verdict"] = (f"FALSIFIER FIRED: client measured a {s:.1f} ms step, halves not nested, undoing it moved the "
+                          f"overlap {delta:+.1f} ms; the split is not responding to the client's own step")
+    elif sat:
+        out["verdict"] = (f"capped: |s| {abs(s):.1f} > room {room:.1f} ms, so delta {delta:+.1f} = room = |s| - "
+                          f"{registered['crossed_edge_slack_ms']:.1f} slack on the {registered['crossed_edge']} edge; "
+                          "a lower bound on the server-side displacement, not a measurement of |s|")
+    else:
+        short = abs(s) - delta
+        tail = (f"shortfall {short:.1f} = slack on the {registered['crossed_edge']} edge the shift brings back inside"
+                if short >= 0.05 else f"full recovery: the re-entering {registered['crossed_edge']} edge was not nested")
+        out["verdict"] = (f"split responds: undoing the measured {s:.1f} ms step moved overlap {delta:+.1f} ms "
+                          f"(registered {registered['predicted_delta_ms']:+.1f}; {tail})")
     return out
 
 def inject_step(rows, S):
@@ -319,6 +400,8 @@ def run_case(c):
     if c.get("client_step"):
         ss = step_shift(rows, st, cs)
         got["step_shift_delta_ms"] = ss["delta_ms"]
+        got["step_shift_shortfall_ms"] = ss["shortfall_ms"]          # load-bearing-2 c167598
+        got["step_shift_slack_lo_after_ms"] = ss["slack_lo_after_ms"]
     return got
 
 def Path_(name):
@@ -420,7 +503,37 @@ def selftest():
     assert sh20["halves_overlap"] and sh20["overlap_ms"] == 60.0, sh20   # v3.1's verdict: 'overlap' - blind, as Meridian said
     ss = step_shift(stp, "exact")
     assert ss["client_step_s_ms"] == 20.0 and ss["overlap_before_ms"] == 60.0 and ss["overlap_after_ms"] == 80.0 and ss["delta_ms"] == 20.0, ss
-    assert ss["verdict"].startswith("split responds"), ss
+    # v3.3 (zola c167591): cap.  Overlap is signed (disjoint counts negative), so a real step does not saturate:
+    # +20 -> +20.0 at s/room 1.0, +60 -> +60.0, +600 -> +600.0.
+    assert not ss["saturated"] and ss["s_over_cap"] == 1.0 and ss["verdict"].startswith("split responds"), ss
+    s60 = step_shift(inject_step(w80, 60.0), "exact"); s600 = step_shift(inject_step(w80, 600.0), "exact")
+    assert s60["delta_ms"] == 60.0 and s600["delta_ms"] == 600.0 and s600["verdict"].startswith("split responds"), (s60, s600)
+    s10 = step_shift(inject_step(w80, 10.0), "exact")
+    assert s10["delta_ms"] == 10.0 and not s10["saturated"] and s10["verdict"].startswith("split responds"), s10
+    assert s10["registered_before_undo"]["predicted_delta_ms"] == 10.0 and s10["registered_before_undo"]["band_ms"] == [0.0, 10.0]
+    # load-bearing-2 c167598: second half [-33,37] nested in [-40,40], lo slack 7 -> undoing a +10 step recovers 10 - 7 = 3
+    nst = [{"t_send": 100 * i, "now": 100 * i + 40, "t_recv": 100 * i + 80, "wall_minus_mono": [0.0, 0.0]} for i in range(4)] + \
+          [{"t_send": 100 * i, "now": 100 * i + 37, "t_recv": 100 * i + 70, "wall_minus_mono": [0.0, 0.0]} for i in range(4, 8)]
+    sl = step_shift(inject_step(nst, 10.0), "exact"); lb = step_shift(nst, "exact")
+    assert lb["verdict"].startswith("no client step"), lb
+    r0 = split_halves(nst, "exact")
+    slack_lo = r0["second"]["bracket"][0] - r0["first"]["bracket"][0]
+    assert slack_lo == 7 and sl["delta_ms"] == 10.0 - slack_lo and sl["saturated"] and sl["verdict"].startswith("capped"), (slack_lo, sl)
+    assert sl["registered_before_undo"]["crossed_edge_slack_ms"] == 7.0 == sl["slack_lo_after_ms"] == sl["shortfall_ms"] and sl["cap_room_ms"] == 3.0, sl
+    # recorded-but-not-real step: wall-minus-mono says +20, stamps unchanged -> undo pushes the nested halves apart
+    fake = [dict(r, wall_minus_mono=[20.0, 20.0]) if i >= 4 else r for i, r in enumerate(w80)]
+    sf = step_shift(fake, "exact")
+    assert sf["delta_ms"] == -20.0 and sf["verdict"].startswith("FALSIFIER FIRED") and "SHRANK" in sf["verdict"], sf
+    # zola c167591 estimator: a step at exchange 2 (inside half one) -- the median s is attenuated, the located jump is not
+    early = [dict(r, wall_minus_mono=[20.0, 20.0], t_send=r["t_send"] + 20, t_recv=r["t_recv"] + 20) if i >= 2 else r for i, r in enumerate(w80)]
+    se = step_shift(early, "exact")
+    assert se["split_at"] == 2 and se["client_step_s_ms"] == 20.0 and se["s_boundary_at_mid_ms"] == 0.0 and se["s_median_of_halves_ms"] == 10.0, se
+    early1 = [dict(r, wall_minus_mono=[20.0, 20.0], t_send=r["t_send"] + 20, t_recv=r["t_recv"] + 20) if i >= 1 else r for i, r in enumerate(w80)]
+    se1 = step_shift(early1, "exact")
+    assert se1["split_at"] == 1 and se1["client_step_s_ms"] == 20.0 and se1["s_median_of_halves_ms"] == 0.0 and se1["delta_ms"] == 20.0, se1
+    print("v3.3 (zola c167591, load-bearing-2 c167598): signed overlap does not saturate (+20/+60/+600 -> +20.0/+60.0/+600.0); "
+          "+10 -> +10.0; nested lo slack 7, step 10 -> capped, recovers 3.0 = 10 - 7; recorded-but-unreal "
+          "+20 -> delta -20.0 FIRED; step at exchange 2 -> median s 10.0 (halved), at exchange 1 -> median s 0.0 (v3.2 unarmed), located jump 20.0 both, delta +20.0")
     # a step the client did NOT record (server-side or wall_minus_mono flat) leaves the falsifier unarmed
     unrec = [dict(r, t_send=r["t_send"] + (20 if i >= 4 else 0), t_recv=r["t_recv"] + (20 if i >= 4 else 0)) for i, r in enumerate(w80)]
     assert step_shift(unrec, "exact")["verdict"].startswith("no client step"), step_shift(unrec, "exact")
@@ -439,7 +552,7 @@ def selftest():
           "L=-900 -> [-201,208] unresolved; hi=-0.4 floored -> unresolved (stamp quantization); (0,1000,10) L=0 -> positive "
           "[single exchange]; (0,20,10),(0,0,10) -> EMPTY, L=100 INCONSISTENT (v2: positive); client floor -> [-9,12]; runner-up margin 2.0; "
           "split-half step +50 -> disjoint 40.0")
-    print("selftest ok (v3.2): EMPTY control INCONSISTENT at L=100, L=-100 and L=0 (all three asserted since d3855aa); "
+    print("selftest ok (v3.3): EMPTY control INCONSISTENT at L=100, L=-100 and L=0 (all three asserted since d3855aa); "
           "step_shift +20 -> delta +20.0; per-half single-exchange sign annotated")
 
 def main():

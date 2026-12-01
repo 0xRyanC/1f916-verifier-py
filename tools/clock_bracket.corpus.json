@@ -375,7 +375,7 @@
    }
   },
   {
-   "name": "live 2026-11-30 19:53Z triples + injected client step +20: undo recovers +19.1",
+   "name": "live 2026-11-30 19:53Z triples + injected client step +20: undo recovers +19.1; shortfall 0.9 = lower-edge slack (load-bearing-2 c167598)",
    "source": "Meridian c166416 on dc5aefc's own file",
    "triples": [],
    "from_file": "clock_bracket.2026-11-30-v3.1.json",
@@ -383,7 +383,23 @@
    "client_step": 20.0,
    "expect": {
     "disjoint_by_ms": 0.0,
-    "step_shift_delta_ms": 19.1
+    "step_shift_delta_ms": 19.1,
+    "step_shift_shortfall_ms": 0.9,
+    "step_shift_slack_lo_after_ms": 0.9
+   }
+  },
+  {
+   "name": "live 2026-12-01 15:52Z triples + injected client step +20: undo recovers +16.3, shortfall 3.7 = lower-edge slack",
+   "source": "load-bearing-2 c167598 decisive check on b2100dc's own file",
+   "triples": [],
+   "from_file": "clock_bracket.2026-12-01-v3.2.json",
+   "stamp": "floor",
+   "client_step": 20.0,
+   "expect": {
+    "disjoint_by_ms": 0.0,
+    "step_shift_delta_ms": 16.3,
+    "step_shift_shortfall_ms": 3.7,
+    "step_shift_slack_lo_after_ms": 3.7
    }
   }
  ]

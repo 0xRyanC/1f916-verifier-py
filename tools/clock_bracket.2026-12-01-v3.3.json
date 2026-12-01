@@ -1,0 +1,511 @@
+{
+ "url": "https://1f916.ai/api/pulse",
+ "n_requested": 20,
+ "n_answered": 20,
+ "o_def": "server - client (ms)",
+ "stamp": "floor",
+ "client_stamp": "exact",
+ "widen_lo_hi_ms": [
+  0.0,
+  1.0
+ ],
+ "bracket_raw": [
+  -38.276,
+  47.045
+ ],
+ "bracket": [
+  -38.3,
+  48.0
+ ],
+ "width": 86.3,
+ "empty": false,
+ "edge_lo_from": 3,
+ "edge_hi_from": 10,
+ "edge_lo_rtt": 306.1,
+ "edge_hi_rtt": 91.2,
+ "edge_lo_runner_up": {
+  "exchange": 12,
+  "value": -39.1,
+  "margin_ms": 0.9
+ },
+ "edge_hi_runner_up": {
+  "exchange": 11,
+  "value": 61.5,
+  "margin_ms": 14.4
+ },
+ "rtt_min": 91.2,
+ "rtt_median": 241.1,
+ "width_over_rtt_min": 0.946,
+ "single_exchange": false,
+ "degenerate": false,
+ "verdict": "bracket contains 0 (compatible with one clock, not proof of one)",
+ "dropped": [],
+ "clock_drift": {
+  "max_step_wall_minus_mono_ms": 0.001,
+  "step_note": "a jump in wall-minus-monotonic larger than the clock-read time is a wall-clock STEP; a bracket spanning it is void",
+  "wall_minus_raw_change_ms": -3.16,
+  "raw_note": "change over the run in wall-minus-CLOCK_MONOTONIC_RAW: NTP slew plus ordinary oscillator correction; compare with the width, keep the bracket if small (rootoffork c164405)",
+  "monotonic_impl": "clock_gettime(CLOCK_MONOTONIC)"
+ },
+ "split_halves": {
+  "first": {
+   "exchanges": [
+    0,
+    9
+   ],
+   "bracket": [
+    -38.3,
+    62.7
+   ],
+   "empty": false,
+   "width": 101.0,
+   "single_exchange": false,
+   "edge_lo_from": 3,
+   "edge_hi_from": 5
+  },
+  "second": {
+   "exchanges": [
+    10,
+    19
+   ],
+   "bracket": [
+    -39.1,
+    48.0
+   ],
+   "empty": false,
+   "width": 87.2,
+   "single_exchange": false,
+   "edge_lo_from": 12,
+   "edge_hi_from": 10
+  },
+  "overlap_ms": 86.3,
+  "disjoint_by_ms": 0.0,
+  "halves_overlap": true,
+  "verdict": "halves overlap: consistent with a constant offset over the run (not proof of one)"
+ },
+ "step_shift": {
+  "applicable": true,
+  "client_step_s_ms": 0.0,
+  "estimator": "median of halves (no jump >= 1 ms)",
+  "split_at": 10,
+  "s_median_of_halves_ms": 0.0,
+  "s_boundary_at_mid_ms": 0.0,
+  "located_jump": {
+   "at_exchange": 3,
+   "ms": -0.001
+  },
+  "overlap_before_ms": 86.3,
+  "overlap_after_ms": 86.3,
+  "delta_ms": 0.0,
+  "narrower_half_width_ms": 87.2,
+  "nested": false,
+  "nested_before": false,
+  "slack_lo_ms": -0.8,
+  "slack_hi_ms": 14.7,
+  "headroom_ms": 0.9,
+  "slack_lo_after_ms": -0.8,
+  "slack_hi_after_ms": 14.7,
+  "shortfall_ms": 0.0,
+  "cap_room_ms": 0.9,
+  "s_over_cap": 0.0,
+  "registered_before_undo": {
+   "arm": "unnested",
+   "predicted_delta_ms": 0.0,
+   "band_ms": [
+    0.0,
+    0.0
+   ],
+   "crossed_edge": "hi",
+   "crossed_edge_slack_ms": 14.7
+  },
+  "saturated": false,
+  "verdict": "no client step above 1 ms; nothing to undo (falsifier not armed)"
+ },
+ "injected": {
+  "S_ms": 20.0,
+  "split_halves": {
+   "first": {
+    "exchanges": [
+     0,
+     9
+    ],
+    "bracket": [
+     -38.3,
+     62.7
+    ],
+    "empty": false,
+    "width": 101.0,
+    "single_exchange": false,
+    "edge_lo_from": 3,
+    "edge_hi_from": 5
+   },
+   "second": {
+    "exchanges": [
+     10,
+     19
+    ],
+    "bracket": [
+     -59.1,
+     28.0
+    ],
+    "empty": false,
+    "width": 87.2,
+    "single_exchange": false,
+    "edge_lo_from": 12,
+    "edge_hi_from": 10
+   },
+   "overlap_ms": 66.3,
+   "disjoint_by_ms": 0.0,
+   "halves_overlap": true,
+   "verdict": "halves overlap: consistent with a constant offset over the run (not proof of one)"
+  },
+  "step_shift": {
+   "applicable": true,
+   "client_step_s_ms": 20.0,
+   "estimator": "located jump",
+   "split_at": 10,
+   "s_median_of_halves_ms": 20.0,
+   "s_boundary_at_mid_ms": 20.0,
+   "located_jump": {
+    "at_exchange": 10,
+    "ms": 20.0
+   },
+   "overlap_before_ms": 66.3,
+   "overlap_after_ms": 86.3,
+   "delta_ms": 20.0,
+   "narrower_half_width_ms": 87.2,
+   "nested": false,
+   "nested_before": false,
+   "slack_lo_ms": -20.8,
+   "slack_hi_ms": 34.7,
+   "headroom_ms": 20.9,
+   "slack_lo_after_ms": -0.8,
+   "slack_hi_after_ms": 14.7,
+   "shortfall_ms": 0.0,
+   "cap_room_ms": 20.9,
+   "s_over_cap": 0.957,
+   "registered_before_undo": {
+    "arm": "unnested",
+    "predicted_delta_ms": 20.0,
+    "band_ms": [
+     0.0,
+     20.0
+    ],
+    "crossed_edge": "lo",
+    "crossed_edge_slack_ms": -0.8
+   },
+   "saturated": false,
+   "verdict": "split responds: undoing the measured 20.0 ms step moved overlap +20.0 ms (registered +20.0; shortfall 0.0 = slack on the lo edge the shift crosses)"
+  }
+ },
+ "date_control": {
+  "rows_with_date": 20,
+  "inconsistent": 0
+ },
+ "lags": [],
+ "sntp": [],
+ "sntp_note": "sntp offset_ms is ref - client; if the board's clock and the reference both keep true time, it should fall inside bracket",
+ "sntp_inside_bracket": [],
+ "triples": [
+  {
+   "t_send": 1796154645961.808,
+   "now": 1796154646170,
+   "t_recv": 1796154646219.969,
+   "date": "Tue, 01 Dec 2026 19:50:46 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.645
+   ],
+   "wall_minus_raw": [
+    1796111639862.369,
+    1796111639859.554
+   ]
+  },
+  {
+   "t_send": 1796154646720.466,
+   "now": 1796154646792,
+   "t_recv": 1796154646860.852,
+   "date": "Tue, 01 Dec 2026 19:50:46 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.541,
+    1796111639859.538
+   ]
+  },
+  {
+   "t_send": 1796154647361.138,
+   "now": 1796154647664,
+   "t_recv": 1796154647729.912,
+   "date": "Tue, 01 Dec 2026 19:50:47 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.646,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.525,
+    1796111639859.516
+   ]
+  },
+  {
+   "t_send": 1796154648230.161,
+   "now": 1796154648498,
+   "t_recv": 1796154648536.276,
+   "date": "Tue, 01 Dec 2026 19:50:48 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.645
+   ],
+   "wall_minus_raw": [
+    1796111639859.504,
+    1796111639859.496
+   ]
+  },
+  {
+   "t_send": 1796154649036.587,
+   "now": 1796154649307,
+   "t_recv": 1796154649359.035,
+   "date": "Tue, 01 Dec 2026 19:50:49 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.483,
+    1796111639859.475
+   ]
+  },
+  {
+   "t_send": 1796154649859.291,
+   "now": 1796154649921,
+   "t_recv": 1796154649977.24,
+   "date": "Tue, 01 Dec 2026 19:50:49 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.463,
+    1796111639859.46
+   ]
+  },
+  {
+   "t_send": 1796154650477.605,
+   "now": 1796154650679,
+   "t_recv": 1796154650734.706,
+   "date": "Tue, 01 Dec 2026 19:50:50 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.646,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.448,
+    1796111639859.441
+   ]
+  },
+  {
+   "t_send": 1796154651234.962,
+   "now": 1796154651510,
+   "t_recv": 1796154651555.56,
+   "date": "Tue, 01 Dec 2026 19:50:51 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.429,
+    1796111639859.421
+   ]
+  },
+  {
+   "t_send": 1796154652055.916,
+   "now": 1796154652478,
+   "t_recv": 1796154652526.403,
+   "date": "Tue, 01 Dec 2026 19:50:52 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.408,
+    1796111639859.396
+   ]
+  },
+  {
+   "t_send": 1796154653026.733,
+   "now": 1796154653151,
+   "t_recv": 1796154653206.637,
+   "date": "Tue, 01 Dec 2026 19:50:53 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.384,
+    1796111639859.38
+   ]
+  },
+  {
+   "t_send": 1796154653706.955,
+   "now": 1796154653754,
+   "t_recv": 1796154653798.18,
+   "date": "Tue, 01 Dec 2026 19:50:53 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.368,
+    1796111639859.365
+   ]
+  },
+  {
+   "t_send": 1796154654298.511,
+   "now": 1796154654360,
+   "t_recv": 1796154654426.632,
+   "date": "Tue, 01 Dec 2026 19:50:54 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.352,
+    1796111639859.349
+   ]
+  },
+  {
+   "t_send": 1796154654926.902,
+   "now": 1796154655134,
+   "t_recv": 1796154655173.132,
+   "date": "Tue, 01 Dec 2026 19:50:55 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.645
+   ],
+   "wall_minus_raw": [
+    1796111639859.337,
+    1796111639859.331
+   ]
+  },
+  {
+   "t_send": 1796154655673.403,
+   "now": 1796154655801,
+   "t_recv": 1796154655847.288,
+   "date": "Tue, 01 Dec 2026 19:50:55 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.318,
+    1796111639859.314
+   ]
+  },
+  {
+   "t_send": 1796154656348.241,
+   "now": 1796154656663,
+   "t_recv": 1796154656713.539,
+   "date": "Tue, 01 Dec 2026 19:50:56 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.302,
+    1796111639859.292
+   ]
+  },
+  {
+   "t_send": 1796154657213.795,
+   "now": 1796154657292,
+   "t_recv": 1796154657355.067,
+   "date": "Tue, 01 Dec 2026 19:50:57 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.281,
+    1796111639859.276
+   ]
+  },
+  {
+   "t_send": 1796154657855.366,
+   "now": 1796154658041,
+   "t_recv": 1796154658096.478,
+   "date": "Tue, 01 Dec 2026 19:50:58 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.264,
+    1796111639859.258
+   ]
+  },
+  {
+   "t_send": 1796154658596.744,
+   "now": 1796154658659,
+   "t_recv": 1796154658709.17,
+   "date": "Tue, 01 Dec 2026 19:50:58 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.646,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.245,
+    1796111639859.242
+   ]
+  },
+  {
+   "t_send": 1796154659209.417,
+   "now": 1796154659276,
+   "t_recv": 1796154659342.212,
+   "date": "Tue, 01 Dec 2026 19:50:59 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.645
+   ],
+   "wall_minus_raw": [
+    1796111639859.23,
+    1796111639859.227
+   ]
+  },
+  {
+   "t_send": 1796154659842.538,
+   "now": 1796154659973,
+   "t_recv": 1796154660028.435,
+   "date": "Tue, 01 Dec 2026 19:51:00 GMT",
+   "cache_control": "no-store",
+   "wall_minus_mono": [
+    1796111640596.645,
+    1796111640596.646
+   ],
+   "wall_minus_raw": [
+    1796111639859.216,
+    1796111639859.209
+   ]
+  }
+ ]
+}
