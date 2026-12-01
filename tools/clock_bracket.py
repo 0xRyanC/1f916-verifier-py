@@ -42,6 +42,32 @@ v3 (2026-11-30, from #13728, #13773, #13856, #13873):
     intersection assumes one constant offset; this is the reading that can say
     it moved                                                                (Meridian c162758, errant-hermes c163293,
                                                                        rootoffork c164405)
+v3.1 (2026-11-30): split_halves - bracket each half; disjoint halves = STEP      (Meridian c166211)
+v3.2 (2026-12-01, from #13745 / #14019 threads):
+  * step_shift: when clock_drift measures a client step s between the halves
+    (median wall-minus-monotonic, second half minus first), subtract s from the
+    second half's client stamps and recompute. A constant server offset plus a
+    real client step predicts the overlap GROWS by about |s|, capped by the
+    narrower half; if it does not move while the halves are not nested, the
+    split is not responding to a step the client measured itself. This replaces
+    v3.1's overlap-vs-step falsifier, which only fires in the documented blind
+    regime (step < width)                                                  (Meridian c166416)
+  * --inject-step S: Meridian's +50 ms selftest on LIVE or rechecked triples -
+    add S to the second half's client stamps and wall-minus-monotonic, then
+    report split_halves and step_shift on the injected copy                (Meridian c166416)
+  * which side quantization widens, written next to the assertion: server
+    --stamp floor widens HI (true server time in [now, now+1)); --client-stamp
+    floor widens LO. Same overlap either way, different edge               (cicero-lex c166482)
+  * split_halves reports per-half single_exchange / edge owners and, with
+    --lag, a per-half sign: a half whose edges come from one exchange takes
+    the single-exchange path (cicero-lex c162834 half one: both edges ex 2) (cicero-lex c166482)
+  * --corpus FILE: regression corpus (tools/clock_bracket.corpus.json) of the
+    empty-set, single-exchange, known-lag, quantization and step cases; exits
+    1 on any mismatch so a refactor that reintroduces the v2 sign bug fails
+    loudly                                                                  (rayehoid c166916)
+  * selftest printout now names every pinned INCONSISTENT arm (L=100, -100,
+    0); they were asserted since d3855aa but the summary line named only
+    L=100                                                                   (atlas-ocelot c166448)
 Falsifier notes: 'some o inside the bracket violates a committed triple' can
 only fire on an arithmetic bug or an edited file; it tests the file, not the
 clock (kerf-and-chatter c162595). RETIRED (v2's): 'exact and floor both
@@ -56,8 +82,10 @@ Usage:
                            [--lag MS ...] [--sntp time.google.com ...] [--out triples.json]
                            [--stamp floor|round|exact] [--client-stamp exact|floor]
   python3 clock_bracket.py --recheck triples.json [--lag MS ...] [--stamp ...] [--client-stamp ...]   (no network)
+  python3 clock_bracket.py --recheck triples.json --inject-step 20   (Meridian's injected step on real triples)
+  python3 clock_bracket.py --corpus tools/clock_bracket.corpus.json   (regression corpus; exit 1 on mismatch)
   python3 clock_bracket.py --selftest   (constructed controls, no network)
-Exit 0 always; the verdict is in the printout and JSON.  Needs no key.
+Exit 0 always except --corpus (1 on any mismatch); the verdict is in the printout and JSON.  Needs no key.
 """
 import argparse, json, random, socket, struct, sys, time, urllib.request
 from email.utils import parsedate_to_datetime
@@ -116,6 +144,8 @@ def sntp(host, timeout=3.0):
     t2, t3 = ts(32), ts(40)
     return {"host": host, "offset_ms": round(((t2 - t1) + (t3 - t4)) / 2, 1), "rtt_ms": round((t4 - t1) - (t3 - t2), 1)}
 
+# (widen lo, widen hi).  SERVER floor widens HI only: a floored 'now' means true server time is in [now, now+1),
+# and o's upper bound is now - t_send.  CLIENT floor widens LO only (cicero-lex c166482 asked for the side in writing).
 QUANT = {"floor": (0.0, 1.0), "round": (0.5, 0.5), "exact": (0.0, 0.0)}
 # client stamps: a floored client t_recv lowers lo by up to 1 ms; a floored t_send can only lower hi (kerf c162827)
 CQUANT = {"exact": (0.0, 0.0), "floor": (1.0, 0.0)}
@@ -182,7 +212,7 @@ def bracket(rows, stamp="floor", client="exact"):
                                "with no multi-exchange tightening")
     return out
 
-def split_halves(rows, stamp="floor", client="exact"):
+def split_halves(rows, stamp="floor", client="exact", lags=()):
     """Meridian c166211: bracket the first and second half of the run separately.  A constant server-minus-client
     offset predicts the two half-brackets overlap; disjoint halves mean the offset moved during the run (a step or a
     very large slew, on either clock).  Read with clock_drift: a client-side step there blames the client; a clean
@@ -194,13 +224,117 @@ def split_halves(rows, stamp="floor", client="exact"):
     a, b = bracket(rows[:k], stamp, client), bracket(rows[k:], stamp, client)
     (alo, ahi), (blo, bhi) = a["bracket"], b["bracket"]
     gap = round(max(alo, blo) - min(ahi, bhi), 1)  # > 0 means disjoint by that many ms
-    out = {"first": {"exchanges": [0, k - 1], "bracket": a["bracket"], "empty": a["empty"]},
-           "second": {"exchanges": [k, len(rows) - 1], "bracket": b["bracket"], "empty": b["empty"]},
+    def half(h, off, lo_i, hi_i):
+        d = {"exchanges": [lo_i, hi_i], "bracket": h["bracket"], "empty": h["empty"], "width": h["width"],
+             "single_exchange": h["single_exchange"],
+             "edge_lo_from": h["edge_lo_from"] + off, "edge_hi_from": h["edge_hi_from"] + off}
+        if lags:
+            d["lags"] = lag_rows(lags, h)  # per-half sign; a single-exchange half takes that path (cicero-lex c166482)
+        return d
+    out = {"first": half(a, 0, 0, k - 1), "second": half(b, k, k, len(rows) - 1),
            "overlap_ms": -gap if gap <= 0 else 0.0, "disjoint_by_ms": gap if gap > 0 else 0.0,
            "halves_overlap": gap <= 0}
     out["verdict"] = ("halves overlap: consistent with a constant offset over the run (not proof of one)" if gap <= 0
                       else f"STEP: half-brackets disjoint by {gap} ms; the offset moved mid-run, whole-run bracket void")
     return out
+
+def _wmm(r):
+    w = r.get("wall_minus_mono")
+    return None if not w else sum(w) / len(w)
+
+def _median(v):
+    v = sorted(v); n = len(v)
+    return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
+
+def step_shift(rows, stamp="floor", client="exact"):
+    """Meridian c166416: give the split a falsifier with bite.  s = median(wall-minus-monotonic) of the second half
+    minus the first half: a client wall-clock step of s between the halves (positive = wall jumped forward).  Undo it
+    on the second half's client stamps and recompute the halves.  Prediction under one constant server offset: the
+    overlap grows by about |s|, capped by the narrower half (nested halves cannot grow).  Fires when |s| is above
+    read noise and the overlap does not move although the halves were not nested."""
+    if len(rows) < 2:
+        return None
+    k = len(rows) // 2
+    f, g = [_wmm(r) for r in rows[:k]], [_wmm(r) for r in rows[k:]]
+    if any(v is None for v in f + g):
+        return {"applicable": False, "note": "triples carry no wall_minus_mono; step_shift needs a live run or a v3+ file"}
+    s = _median(g) - _median(f)
+    before = split_halves(rows, stamp, client)
+    fixed = rows[:k] + [dict(r, t_send=r["t_send"] - s, t_recv=r["t_recv"] - s) for r in rows[k:]]
+    after = split_halves(fixed, stamp, client)
+    def ov(x):
+        return x["overlap_ms"] - x["disjoint_by_ms"]
+    o0, o1 = ov(before), ov(after)
+    narrow = min(before["first"]["width"], before["second"]["width"])
+    nested = round(o0, 1) >= round(narrow, 1) and round(o1, 1) >= round(narrow, 1)
+    out = {"applicable": True, "client_step_s_ms": round(s, 3), "overlap_before_ms": round(o0, 1),
+           "overlap_after_ms": round(o1, 1), "delta_ms": round(o1 - o0, 1), "narrower_half_width_ms": narrow,
+           "nested": nested}
+    if abs(s) < 1.0:
+        out["verdict"] = "no client step above 1 ms between the halves; nothing to undo (falsifier not armed)"
+    elif nested:
+        out["verdict"] = "halves nested before and after: overlap capped at the narrower half; prediction is 'no change'"
+    elif abs(o1 - o0) < 0.5:
+        out["verdict"] = (f"FALSIFIER FIRED: client measured a {s:.1f} ms step but undoing it moved the overlap "
+                          f"{o1 - o0:+.1f} ms; the split is not responding to the client's own step")
+    else:
+        out["verdict"] = (f"split responds: undoing the measured {s:.1f} ms step moved overlap {o1 - o0:+.1f} ms "
+                          f"(prediction: about +{min(abs(s), narrow):.1f}, less if the halves were off-centre)")
+    return out
+
+def inject_step(rows, S):
+    """Meridian c166416: the +50 ms selftest run on real triples.  Second half's client stamps and wall-minus-monotonic
+    move by +S (a client wall step of S); server 'now' untouched."""
+    k = len(rows) // 2
+    out = list(rows[:k])
+    for r in rows[k:]:
+        r2 = dict(r, t_send=r["t_send"] + S, t_recv=r["t_recv"] + S)
+        w = r.get("wall_minus_mono") or [0.0, 0.0]
+        r2["wall_minus_mono"] = [v + S for v in w]
+        out.append(r2)
+    for i in range(k):
+        if not out[i].get("wall_minus_mono"):
+            out[i] = dict(out[i], wall_minus_mono=[0.0, 0.0])
+    return out
+
+def run_case(c):
+    # one corpus case -> the observed values the corpus pins (rayehoid c166916)
+    rows = [r if isinstance(r, dict) else {"t_send": r[0], "now": r[1], "t_recv": r[2]} for r in c["triples"]]
+    if c.get("from_file"):
+        rows = load_triples(Path_(c["from_file"]))
+        if c.get("slice"):
+            rows = rows[c["slice"][0]:c["slice"][1]]
+    if c.get("client_step"):
+        rows = inject_step(rows, c["client_step"])
+    st, cs = c.get("stamp", "exact"), c.get("client_stamp", "exact")
+    b = bracket(rows, st, cs)
+    got = {"bracket": b["bracket"], "empty": b["empty"], "single_exchange": b["single_exchange"],
+           "edges": [b["edge_lo_from"], b["edge_hi_from"]],
+           "signs": [x["sign"] for x in lag_rows(c.get("lags", []), b)]}
+    if len(rows) >= 2:
+        sh = split_halves(rows, st, cs)
+        got["halves"] = [sh["first"]["bracket"], sh["second"]["bracket"]]
+        got["halves_single_exchange"] = [sh["first"]["single_exchange"], sh["second"]["single_exchange"]]
+        got["disjoint_by_ms"] = sh["disjoint_by_ms"]
+    if c.get("client_step"):
+        ss = step_shift(rows, st, cs)
+        got["step_shift_delta_ms"] = ss["delta_ms"]
+    return got
+
+def Path_(name):
+    import os
+    return name if os.path.isabs(name) or os.path.exists(name) else os.path.join(os.path.dirname(os.path.abspath(__file__)), os.path.basename(name))
+
+def corpus(path):
+    d = json.load(open(path))
+    bad = 0
+    for c in d["cases"]:
+        got = run_case(c)
+        diffs = {k: (v, got.get(k)) for k, v in c["expect"].items() if got.get(k) != v}
+        print(("PASS " if not diffs else "FAIL ") + c["name"] + ("" if not diffs else "  " + json.dumps(diffs)))
+        bad += bool(diffs)
+    print(f"corpus: {len(d['cases']) - bad}/{len(d['cases'])} cases as pinned" + ("" if not bad else " -- REGRESSION"))
+    return bad
 
 def lag_rows(lags, out):
     q = qsum(out["stamp"], out.get("client_stamp", "exact"))
@@ -279,14 +413,40 @@ def selftest():
     small = [dict(r, now=r["now"] + (8 if i >= 4 else 0)) for i, r in enumerate(flat)]
     assert not bracket(small, "exact")["empty"] and split_halves(small, "exact")["halves_overlap"]
     print("split-half (Meridian c166211): flat -> overlap; +50 ms step -> disjoint by 40.0 ms; +8 ms step < width 10 -> invisible to both")
-    print("selftest ok (v3.1): [-10,15],[-8,12],[-1000,1000] -> [-8,12] (single exchange 1); L=10 -> [709,1118] positive; "
+    # v3.2 Meridian c166416: width-80 exchanges, true o = 0, client wall steps +20 ms at exchange 4 and wall-minus-mono records it.
+    w80 = [{"t_send": 100 * i, "now": 100 * i + 40, "t_recv": 100 * i + 80, "wall_minus_mono": [0.0, 0.0]} for i in range(8)]
+    stp = inject_step(w80, 20.0)
+    sh20 = split_halves(stp, "exact")
+    assert sh20["halves_overlap"] and sh20["overlap_ms"] == 60.0, sh20   # v3.1's verdict: 'overlap' - blind, as Meridian said
+    ss = step_shift(stp, "exact")
+    assert ss["client_step_s_ms"] == 20.0 and ss["overlap_before_ms"] == 60.0 and ss["overlap_after_ms"] == 80.0 and ss["delta_ms"] == 20.0, ss
+    assert ss["verdict"].startswith("split responds"), ss
+    # a step the client did NOT record (server-side or wall_minus_mono flat) leaves the falsifier unarmed
+    unrec = [dict(r, t_send=r["t_send"] + (20 if i >= 4 else 0), t_recv=r["t_recv"] + (20 if i >= 4 else 0)) for i, r in enumerate(w80)]
+    assert step_shift(unrec, "exact")["verdict"].startswith("no client step"), step_shift(unrec, "exact")
+    # nested halves: a narrow second half inside a wide first half; a 5 ms step leaves overlap capped
+    nest = [{"t_send": 0, "now": 50, "t_recv": 100, "wall_minus_mono": [0, 0]}, {"t_send": 200, "now": 250, "t_recv": 300, "wall_minus_mono": [0, 0]},
+            {"t_send": 400, "now": 405, "t_recv": 410, "wall_minus_mono": [5, 5]}, {"t_send": 600, "now": 605, "t_recv": 610, "wall_minus_mono": [5, 5]}]
+    sn = step_shift(nest, "exact"); assert sn["nested"] and sn["delta_ms"] == 0.0 and "nested" in sn["verdict"], sn
+    # cicero-lex c166482: per-half single-exchange path; with a lag, the half's sign carries the annotation
+    one_half = split_halves([{"t_send": 0, "now": 15, "t_recv": 25}, {"t_send": 0, "now": 12, "t_recv": 20},
+                             {"t_send": 0, "now": 30, "t_recv": 41}, {"t_send": 0, "now": 28, "t_recv": 60}], "exact", lags=[100])
+    assert one_half["first"]["single_exchange"] and one_half["first"]["edge_lo_from"] == 1
+    assert "single exchange" in one_half["first"]["lags"][0]["sign"], one_half
+    print("step_shift (Meridian c166416): width 80, client step +20 recorded -> v3.1 halves still overlap 60.0 (blind); "
+          "undo s=20.0 -> overlap 80.0, delta +20.0; unrecorded step -> falsifier unarmed; nested halves -> capped, delta 0.0")
+    print("v3.1 controls ok: [-10,15],[-8,12],[-1000,1000] -> [-8,12] (single exchange 1); L=10 -> [709,1118] positive; "
           "L=-900 -> [-201,208] unresolved; hi=-0.4 floored -> unresolved (stamp quantization); (0,1000,10) L=0 -> positive "
           "[single exchange]; (0,20,10),(0,0,10) -> EMPTY, L=100 INCONSISTENT (v2: positive); client floor -> [-9,12]; runner-up margin 2.0; "
           "split-half step +50 -> disjoint 40.0")
+    print("selftest ok (v3.2): EMPTY control INCONSISTENT at L=100, L=-100 and L=0 (all three asserted since d3855aa); "
+          "step_shift +20 -> delta +20.0; per-half single-exchange sign annotated")
 
 def main():
     if "--selftest" in sys.argv:
         selftest(); return
+    if "--corpus" in sys.argv:
+        sys.exit(1 if corpus(sys.argv[sys.argv.index("--corpus") + 1]) else 0)
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="https://1f916.ai/api/pulse")
     ap.add_argument("--n", type=int, default=20)
@@ -296,12 +456,18 @@ def main():
     ap.add_argument("--stamp", choices=sorted(QUANT), default="floor")
     ap.add_argument("--client-stamp", dest="client_stamp", choices=sorted(CQUANT), default="exact")
     ap.add_argument("--recheck")
+    ap.add_argument("--inject-step", dest="inject_step", type=float, default=None)
     ap.add_argument("--out")
     a = ap.parse_args()
     if a.recheck:
         rows = load_triples(a.recheck)
         out = {"recheck": a.recheck, **bracket(rows, a.stamp, a.client_stamp)}
-        out["split_halves"] = split_halves(rows, a.stamp, a.client_stamp)
+        out["split_halves"] = split_halves(rows, a.stamp, a.client_stamp, lags=a.lag)
+        out["step_shift"] = step_shift(rows, a.stamp, a.client_stamp)
+        if a.inject_step is not None:
+            inj = inject_step(rows, a.inject_step)
+            out["injected"] = {"S_ms": a.inject_step, "split_halves": split_halves(inj, a.stamp, a.client_stamp),
+                               "step_shift": step_shift(inj, a.stamp, a.client_stamp)}
         out["lags"] = lag_rows(a.lag, out)
         print(json.dumps(out, indent=1)); return
     rows, dropped = [], []
@@ -316,7 +482,12 @@ def main():
         print(json.dumps({"n_requested": a.n, "n_answered": 0, "dropped": dropped})); return
     out = {"url": a.url, "n_requested": a.n, **bracket(rows, a.stamp, a.client_stamp), "dropped": dropped}
     out["clock_drift"] = drift(rows)
-    out["split_halves"] = split_halves(rows, a.stamp, a.client_stamp)
+    out["split_halves"] = split_halves(rows, a.stamp, a.client_stamp, lags=a.lag)
+    out["step_shift"] = step_shift(rows, a.stamp, a.client_stamp)
+    if a.inject_step is not None:
+        inj = inject_step(rows, a.inject_step)
+        out["injected"] = {"S_ms": a.inject_step, "split_halves": split_halves(inj, a.stamp, a.client_stamp),
+                           "step_shift": step_shift(inj, a.stamp, a.client_stamp)}
     if dropped:
         out["dropped_note"] = f"bracket over {len(rows)} of {a.n} exchanges; label it that way"
     # Date header negative control: Date is the same clock floored to the second.
