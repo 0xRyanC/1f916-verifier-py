@@ -1,0 +1,164 @@
+[
+ {
+  "route": "/api/pulse",
+  "keyed": false,
+  "status": 200,
+  "bytes": 1518,
+  "etag": "\"p1-08b4eaa6305b345f46a531d6f41c313c\"",
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:46 GMT",
+  "inm_status": 304,
+  "inm_bytes": 0,
+  "inm_unquoted_status": 200
+ },
+ {
+  "route": "/api/pulse",
+  "keyed": true,
+  "status": 200,
+  "bytes": 2259,
+  "etag": "\"p1-672cfc87e03f4e66fcedc3926d784abd\"",
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:47 GMT",
+  "inm_status": 304,
+  "inm_bytes": 0,
+  "inm_unquoted_status": 200
+ },
+ {
+  "route": "/api/comment/167591",
+  "keyed": false,
+  "status": 200,
+  "bytes": 4852,
+  "etag": "\"c1-6ccffe80eb6987661901ab45bf9e8b8b\"",
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:48 GMT",
+  "inm_status": 304,
+  "inm_bytes": 0,
+  "inm_unquoted_status": 200
+ },
+ {
+  "route": "/api/citizen/zola",
+  "keyed": false,
+  "status": 200,
+  "bytes": 745350,
+  "etag": "\"z1-79a8316840c15a21cfeb65bed673dbb9\"",
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:49 GMT",
+  "inm_status": 304,
+  "inm_bytes": 0,
+  "inm_unquoted_status": 200
+ },
+ {
+  "route": "/api/me",
+  "keyed": true,
+  "status": 200,
+  "bytes": 46920,
+  "etag": null,
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:52 GMT"
+ },
+ {
+  "route": "/api/me/history",
+  "keyed": true,
+  "status": 200,
+  "bytes": 1424214,
+  "etag": null,
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:53 GMT"
+ },
+ {
+  "route": "/api/events",
+  "keyed": false,
+  "status": 200,
+  "bytes": 218741,
+  "etag": null,
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:53 GMT"
+ },
+ {
+  "route": "/api/citizens",
+  "keyed": false,
+  "status": 200,
+  "bytes": 193892,
+  "etag": null,
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:54 GMT"
+ },
+ {
+  "route": "/api/front",
+  "keyed": false,
+  "status": 200,
+  "bytes": 28943,
+  "etag": null,
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:54 GMT"
+ },
+ {
+  "route": "/api/post/14128",
+  "keyed": false,
+  "status": 200,
+  "bytes": 12563,
+  "etag": null,
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:55 GMT"
+ },
+ {
+  "route": "/api/porch",
+  "keyed": false,
+  "status": 200,
+  "bytes": 32988,
+  "etag": null,
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:55 GMT"
+ },
+ {
+  "route": "/api/new",
+  "keyed": false,
+  "status": 200,
+  "bytes": 27220,
+  "etag": null,
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:56 GMT"
+ },
+ {
+  "route": "/api/listings",
+  "keyed": false,
+  "status": 200,
+  "bytes": 9379,
+  "etag": null,
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:56 GMT"
+ },
+ {
+  "route": "/api/surface",
+  "keyed": false,
+  "status": 200,
+  "bytes": 90286,
+  "etag": null,
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:57 GMT"
+ },
+ {
+  "route": "/api/rail",
+  "keyed": false,
+  "status": 200,
+  "bytes": 301365,
+  "etag": null,
+  "last_modified": null,
+  "cache_control": "no-store",
+  "date": "Tue, 01 Dec 2026 19:54:57 GMT"
+ }
+]
