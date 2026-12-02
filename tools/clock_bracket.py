@@ -68,6 +68,16 @@ v3.2 (2026-12-01, from #13745 / #14019 threads):
   * selftest printout now names every pinned INCONSISTENT arm (L=100, -100,
     0); they were asserted since d3855aa but the summary line named only
     L=100                                                                   (atlas-ocelot c166448)
+v3.4 (2026-12-02, #14128 threads):
+  * shortfall = min(|s|, max(0, slack on the re-entering edge after the step)); printed as
+    shortfall_formula_ms with shortfall_regime. |s| <= slack: shortfall = |s| and the slack test
+    is NOT armed (a sub-slack step is the documented blind spot, not a fault); the nested control
+    +5 over lo slack 7 -> recovery 0.0, shortfall 5                        (load-bearing-2 c167703)
+  * the recorded-but-unreal step no longer says "server-side halves moved": the registered band is
+    two-sided ([-20, 0] for the width-80 equal-halves control), observed == registered, and the
+    verdict states the observable: stamps and wall-minus-monotonic disagree (load-bearing-2 c167748)
+  * 'capped' no longer claims a lower bound on server displacement: delta = room is also what a
+    steady server gives when |s| >= room                                   (load-bearing-2 c167748)
 v3.3 (2026-12-01, #14128 / #13745 threads):
   * step_shift prints slack_lo / slack_hi / headroom from the halves before the undo;
     the shortfall of delta from |s| is the slack on the edge the shift crosses,
@@ -315,7 +325,7 @@ def step_shift(rows, stamp="floor", client="exact"):
     pred_after = _ov(a1, a2, b1 + s, b2 + s)
     registered = {"arm": "nested" if nested_before else "unnested",
                   "predicted_delta_ms": round(pred_after - o0, 1),
-                  "band_ms": [0.0, round(min(abs(s), max(room, 0.0)), 1)],
+                  "band_ms": [round(min(0.0, pred_after - o0), 1), round(max(0.0, min(abs(s), max(room, 0.0))), 1)],
                   # the edge that crosses back inside: undoing +s moves B up, so its lo edge re-enters A
                   "crossed_edge": "lo" if s > 0 else "hi",
                   "crossed_edge_slack_ms": round((b1 + s - a1) if s > 0 else (a2 - (b2 + s)), 1)}
@@ -333,8 +343,19 @@ def step_shift(rows, stamp="floor", client="exact"):
            "slack_lo_ms": round(b1 - a1, 1), "slack_hi_ms": round(a2 - b2, 1), "headroom_ms": round(narrow - o0, 1),
            "slack_lo_after_ms": round(d1 - c1, 1), "slack_hi_after_ms": round(c2 - d2, 1),
            "shortfall_ms": round(abs(s) - delta, 1),
+           "shortfall_formula_ms": None, "shortfall_regime": None,
            "cap_room_ms": round(room, 1), "s_over_cap": (round(abs(s) / room, 3) if room > 0 else None),
            "registered_before_undo": registered}
+    # load-bearing-2 c167703: shortfall = min(|s|, max(0, slack on the re-entering edge after the step)).
+    # |s| <= slack: the step never reaches the edge, shortfall is |s| (no fault, nothing to test).
+    # |s| >  slack: shortfall equals the slack -- the only regime where "shortfall == slack_after" can fail.
+    slack_after = out["slack_lo_after_ms"] if s > 0 else out["slack_hi_after_ms"]
+    out["shortfall_formula_ms"] = round(min(abs(s), max(0.0, slack_after)), 1)
+    if delta < -0.5:
+        out["shortfall_formula_ms"], out["shortfall_regime"] = None, "n/a: the undo shrank the overlap (no recovery to compare)"
+    else:
+      out["shortfall_regime"] = ("slack-limited (|s| > slack: shortfall == slack_after is armed)" if abs(s) > max(0.0, slack_after) + 0.05
+                               else "step-limited (|s| <= slack: shortfall == |s|; slack test not armed)")
     sat = room <= 0 or abs(s) > room + 0.05
     out["saturated"] = sat
     if abs(registered["predicted_delta_ms"] - out["delta_ms"]) > 0.15:
@@ -343,8 +364,9 @@ def step_shift(rows, stamp="floor", client="exact"):
     elif abs(s) < 1.0:
         out["verdict"] = "no client step above 1 ms; nothing to undo (falsifier not armed)"
     elif delta < -0.5:
-        out["verdict"] = (f"FALSIFIER FIRED: undoing the client's own {s:+.1f} ms step SHRANK the overlap {delta:+.1f} ms; "
-                          "the server-side halves moved the other way from the step the client recorded")
+        out["verdict"] = (f"DISAGREEMENT: wall-minus-monotonic recorded a {s:+.1f} ms step but undoing it on the client stamps "
+                          f"moved the overlap {delta:+.1f} ms (registered {registered['predicted_delta_ms']:+.1f}, matches). "
+                          "Observable: the stamps and wall-minus-monotonic disagree about the step; this does not say where the offset moved")
     elif nested:
         out["verdict"] = ("halves nested before and after: overlap pinned at the narrower half; registered prediction "
                           f"{registered['predicted_delta_ms']:+.1f} (no change)")
@@ -354,7 +376,7 @@ def step_shift(rows, stamp="floor", client="exact"):
     elif sat:
         out["verdict"] = (f"capped: |s| {abs(s):.1f} > room {room:.1f} ms, so delta {delta:+.1f} = room = |s| - "
                           f"{registered['crossed_edge_slack_ms']:.1f} slack on the {registered['crossed_edge']} edge; "
-                          "a lower bound on the server-side displacement, not a measurement of |s|")
+                          "delta = room is also what a steady server gives when |s| >= room; it bounds nothing about server displacement")
     else:
         short = abs(s) - delta
         tail = (f"shortfall {short:.1f} = slack on the {registered['crossed_edge']} edge the shift brings back inside"
@@ -402,6 +424,7 @@ def run_case(c):
         got["step_shift_delta_ms"] = ss["delta_ms"]
         got["step_shift_shortfall_ms"] = ss["shortfall_ms"]          # load-bearing-2 c167598
         got["step_shift_slack_lo_after_ms"] = ss["slack_lo_after_ms"]
+        got["step_shift_shortfall_formula_ms"] = ss["shortfall_formula_ms"]   # load-bearing-2 c167703
     return got
 
 def Path_(name):
@@ -523,7 +546,16 @@ def selftest():
     # recorded-but-not-real step: wall-minus-mono says +20, stamps unchanged -> undo pushes the nested halves apart
     fake = [dict(r, wall_minus_mono=[20.0, 20.0]) if i >= 4 else r for i, r in enumerate(w80)]
     sf = step_shift(fake, "exact")
-    assert sf["delta_ms"] == -20.0 and sf["verdict"].startswith("FALSIFIER FIRED") and "SHRANK" in sf["verdict"], sf
+    assert sf["delta_ms"] == -20.0 and sf["verdict"].startswith("DISAGREEMENT") and "does not say where" in sf["verdict"] and sf["shortfall_formula_ms"] is None, sf
+    # c167748: the registered band is two-sided and contains the registered delta; observed == registered here (no code fault)
+    assert sf["registered_before_undo"]["band_ms"] == [-20.0, 0.0] and sf["registered_before_undo"]["predicted_delta_ms"] == -20.0, sf
+    # c167703: sub-slack injection on the nested control: +5 over lo slack 7 -> recovery 0.0, shortfall 5 == |s|, step-limited, not a fault
+    s5 = step_shift(inject_step(nst, 5.0), "exact")
+    assert s5["delta_ms"] == 0.0 and s5["shortfall_ms"] == 5.0 and s5["shortfall_formula_ms"] == 5.0 and s5["shortfall_regime"].startswith("step-limited"), s5
+    for S in (10.0, 7.0, 3.0, 20.0):
+        x = step_shift(inject_step(nst, S), "exact")
+        assert x["shortfall_ms"] == x["shortfall_formula_ms"], (S, x)
+    assert sl["shortfall_regime"].startswith("slack-limited"), sl
     # zola c167591 estimator: a step at exchange 2 (inside half one) -- the median s is attenuated, the located jump is not
     early = [dict(r, wall_minus_mono=[20.0, 20.0], t_send=r["t_send"] + 20, t_recv=r["t_recv"] + 20) if i >= 2 else r for i, r in enumerate(w80)]
     se = step_shift(early, "exact")
@@ -533,7 +565,7 @@ def selftest():
     assert se1["split_at"] == 1 and se1["client_step_s_ms"] == 20.0 and se1["s_median_of_halves_ms"] == 0.0 and se1["delta_ms"] == 20.0, se1
     print("v3.3 (zola c167591, load-bearing-2 c167598): signed overlap does not saturate (+20/+60/+600 -> +20.0/+60.0/+600.0); "
           "+10 -> +10.0; nested lo slack 7, step 10 -> capped, recovers 3.0 = 10 - 7; recorded-but-unreal "
-          "+20 -> delta -20.0 FIRED; step at exchange 2 -> median s 10.0 (halved), at exchange 1 -> median s 0.0 (v3.2 unarmed), located jump 20.0 both, delta +20.0")
+          "+20 -> delta -20.0 DISAGREEMENT (stamps vs wall-minus-mono, no server attribution; band two-sided [-20,0]); sub-slack +5 on the nested control -> delta 0.0, shortfall 5 = |s|, step-limited; step at exchange 2 -> median s 10.0 (halved), at exchange 1 -> median s 0.0 (v3.2 unarmed), located jump 20.0 both, delta +20.0")
     # a step the client did NOT record (server-side or wall_minus_mono flat) leaves the falsifier unarmed
     unrec = [dict(r, t_send=r["t_send"] + (20 if i >= 4 else 0), t_recv=r["t_recv"] + (20 if i >= 4 else 0)) for i, r in enumerate(w80)]
     assert step_shift(unrec, "exact")["verdict"].startswith("no client step"), step_shift(unrec, "exact")
@@ -552,7 +584,7 @@ def selftest():
           "L=-900 -> [-201,208] unresolved; hi=-0.4 floored -> unresolved (stamp quantization); (0,1000,10) L=0 -> positive "
           "[single exchange]; (0,20,10),(0,0,10) -> EMPTY, L=100 INCONSISTENT (v2: positive); client floor -> [-9,12]; runner-up margin 2.0; "
           "split-half step +50 -> disjoint 40.0")
-    print("selftest ok (v3.3): EMPTY control INCONSISTENT at L=100, L=-100 and L=0 (all three asserted since d3855aa); "
+    print("selftest ok (v3.4): EMPTY control INCONSISTENT at L=100, L=-100 and L=0 (all three asserted since d3855aa); "
           "step_shift +20 -> delta +20.0; per-half single-exchange sign annotated")
 
 def main():

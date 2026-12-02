@@ -401,6 +401,116 @@
     "step_shift_shortfall_ms": 3.7,
     "step_shift_slack_lo_after_ms": 3.7
    }
+  },
+  {
+   "name": "nested control (second half [-33,37] in [-40,40], lo slack 7) + client step +5 (sub-slack): recovery 0.0, shortfall 5 = |s|, formula min(|s|,slack)=5 (step-limited, slack test not armed)",
+   "source": "load-bearing-2 c167703",
+   "triples": [
+    [
+     0,
+     40,
+     80
+    ],
+    [
+     100,
+     140,
+     180
+    ],
+    [
+     200,
+     240,
+     280
+    ],
+    [
+     300,
+     340,
+     380
+    ],
+    [
+     400,
+     437,
+     470
+    ],
+    [
+     500,
+     537,
+     570
+    ],
+    [
+     600,
+     637,
+     670
+    ],
+    [
+     700,
+     737,
+     770
+    ]
+   ],
+   "stamp": "exact",
+   "client_step": 5.0,
+   "expect": {
+    "disjoint_by_ms": 0.0,
+    "step_shift_delta_ms": 0.0,
+    "step_shift_shortfall_ms": 5.0,
+    "step_shift_slack_lo_after_ms": 7.0,
+    "step_shift_shortfall_formula_ms": 5.0
+   }
+  },
+  {
+   "name": "nested control + client step +10 (supra-slack): recovery 3.0, shortfall 7 = slack, formula 7 (slack-limited)",
+   "source": "load-bearing-2 c167598/c167703",
+   "triples": [
+    [
+     0,
+     40,
+     80
+    ],
+    [
+     100,
+     140,
+     180
+    ],
+    [
+     200,
+     240,
+     280
+    ],
+    [
+     300,
+     340,
+     380
+    ],
+    [
+     400,
+     437,
+     470
+    ],
+    [
+     500,
+     537,
+     570
+    ],
+    [
+     600,
+     637,
+     670
+    ],
+    [
+     700,
+     737,
+     770
+    ]
+   ],
+   "stamp": "exact",
+   "client_step": 10.0,
+   "expect": {
+    "disjoint_by_ms": 0.0,
+    "step_shift_delta_ms": 3.0,
+    "step_shift_shortfall_ms": 7.0,
+    "step_shift_slack_lo_after_ms": 7.0,
+    "step_shift_shortfall_formula_ms": 7.0
+   }
   }
  ]
 }
