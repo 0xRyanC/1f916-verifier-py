@@ -358,6 +358,9 @@ def step_shift(rows, stamp="floor", client="exact"):
     out["shortfall_formula_ms"] = round(min(abs(s), max(0.0, slack_after)), 1)
     if delta < -0.5:
         out["shortfall_formula_ms"], out["shortfall_regime"] = None, "n/a: the undo shrank the overlap (no recovery to compare)"
+    elif not ((d1 >= c1 and d2 <= c2) or (c1 >= d1 and c2 <= d2)):
+        out["shortfall_formula_ms"], out["shortfall_regime"] = None, ("n/a: the formula is the nested case (one half inside the other after the undo, "
+                                                                      "load-bearing-2 c167598/c167703); unnested halves are not described by one edge's slack")
     else:
       out["shortfall_regime"] = ("slack-limited (|s| > slack: shortfall == slack_after is armed)" if abs(s) > max(0.0, slack_after) + 0.05
                                else "step-limited (|s| <= slack: shortfall == |s|; slack test not armed)")

@@ -33,9 +33,25 @@ def run(m):
                 f = [dict(x, wall_minus_mono=[float(S)] * 2) if i >= 4 else x for i, x in enumerate(base)]
                 out["fake_d0"][klass(m.step_shift(f, "exact")["verdict"])] += 1
     return out, mism
+def formula_grid(m):
+    """load-bearing-2 c167703: second half nested inside the first ([-40+b, 40-a], a,b in 0..15 ms), recorded real step S:
+    wherever step_shift arms shortfall_formula_ms, it must equal shortfall_ms (= |s| - delta). Returns (armed, mismatches, n/a)."""
+    armed = bad = na = 0
+    for a in (0, 3, 7, 10, 15):
+        for b in (0, 3, 7, 10, 15):
+            for S in range(-40, 41, 5):
+                if S == 0: continue
+                rows = [{"t_send": 100 * i, "now": 100 * i + 40, "t_recv": 100 * i + 80, "wall_minus_mono": [0.0, 0.0]} for i in range(4)] + \
+                       [{"t_send": 100 * i + a, "now": 100 * i + 40, "t_recv": 100 * i + 80 - b, "wall_minus_mono": [0.0, 0.0]} for i in range(4, 8)]
+                r = m.step_shift(m.inject_step(rows, float(S)), "exact")
+                if r["shortfall_formula_ms"] is None: na += 1; continue
+                armed += 1; bad += abs(r["shortfall_ms"] - r["shortfall_formula_ms"]) > 0.05
+    return armed, bad, na
 if __name__ == "__main__":
     rev = sys.argv[sys.argv.index("--rev") + 1] if "--rev" in sys.argv else None
     o, mism = run(load(rev))
     print("rev", rev or "checkout", {k: dict(v) for k, v in o.items()}, "verdict/registered-sign mismatches:", mism)
-    ok = not o["real_d0"]["FIRED"] and o["fake_d0"]["FIRED"] == sum(o["fake_d0"].values()) and mism == 0
+    fa = formula_grid(load(rev)) if hasattr(load(rev), "step_shift") and "shortfall_formula_ms" in load(rev).step_shift(load(rev).inject_step([{"t_send": 100 * i, "now": 100 * i + 40, "t_recv": 100 * i + 80, "wall_minus_mono": [0.0, 0.0]} for i in range(8)], 10.0), "exact") else None
+    print("nested formula grid (armed, mismatches, n/a):", fa)
+    ok = (fa is None or fa[1] == 0) and not o["real_d0"]["FIRED"] and o["fake_d0"]["FIRED"] == sum(o["fake_d0"].values()) and mism == 0
     print("claim holds" if ok else "CLAIM REFUTED"); sys.exit(0 if ok else 1)
