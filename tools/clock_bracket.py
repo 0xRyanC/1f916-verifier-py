@@ -78,6 +78,11 @@ v3.4 (2026-12-02, #14128 threads):
     verdict states the observable: stamps and wall-minus-monotonic disagree (load-bearing-2 c167748)
   * 'capped' no longer claims a lower bound on server displacement: delta = room is also what a
     steady server gives when |s| >= room                                   (load-bearing-2 c167748)
+  * delta == room is printed beside room (a clamp leaves exactly that; zola c167798). A same-direction
+    step cannot clamp (room = narrow - o0 and o0 falls by |s| with the step); clamping needs the
+    step to oppose the halves' displacement, e.g. the nested lo-slack-7 control, +10 -> delta 3.0 == room 3.0
+  * registered delta 0 by symmetry (displacement +10 then step -20 -> overlap 70 both ways) is no longer
+    called 'not responding': the input cannot test the undo
 v3.3 (2026-12-01, #14128 / #13745 threads):
   * step_shift prints slack_lo / slack_hi / headroom from the halves before the undo;
     the shortfall of delta from |s| is the slack on the edge the shift crosses,
@@ -357,6 +362,8 @@ def step_shift(rows, stamp="floor", client="exact"):
       out["shortfall_regime"] = ("slack-limited (|s| > slack: shortfall == slack_after is armed)" if abs(s) > max(0.0, slack_after) + 0.05
                                else "step-limited (|s| <= slack: shortfall == |s|; slack test not armed)")
     sat = room <= 0 or abs(s) > room + 0.05
+    # zola c167798: delta == room is the only signature a clamp leaves; print room beside delta whenever they are equal
+    out["delta_equals_room"] = bool(abs(delta - room) < 0.05 and abs(delta) >= 0.5)
     out["saturated"] = sat
     if abs(registered["predicted_delta_ms"] - out["delta_ms"]) > 0.15:
         out["verdict"] = (f"ARITHMETIC MISMATCH: registered {registered['predicted_delta_ms']:+.1f} vs observed "
@@ -370,6 +377,9 @@ def step_shift(rows, stamp="floor", client="exact"):
     elif nested:
         out["verdict"] = ("halves nested before and after: overlap pinned at the narrower half; registered prediction "
                           f"{registered['predicted_delta_ms']:+.1f} (no change)")
+    elif abs(delta) < 0.5 and not nested_before and abs(registered["predicted_delta_ms"]) < 0.5:
+        out["verdict"] = (f"registered prediction {registered['predicted_delta_ms']:+.1f}: the recorded {s:+.1f} ms step and the halves' "
+                          "existing displacement cancel (overlap symmetric about the undo); this input cannot test the undo")
     elif abs(delta) < 0.5 and not nested_before:
         out["verdict"] = (f"FALSIFIER FIRED: client measured a {s:.1f} ms step, halves not nested, undoing it moved the "
                           f"overlap {delta:+.1f} ms; the split is not responding to the client's own step")
@@ -383,6 +393,8 @@ def step_shift(rows, stamp="floor", client="exact"):
                 if short >= 0.05 else f"full recovery: the re-entering {registered['crossed_edge']} edge was not nested")
         out["verdict"] = (f"split responds: undoing the measured {s:.1f} ms step moved overlap {delta:+.1f} ms "
                           f"(registered {registered['predicted_delta_ms']:+.1f}; {tail})")
+    if out["delta_equals_room"] and not out["verdict"].startswith("capped"):
+        out["verdict"] += f" [delta {delta:+.1f} == room {room:.1f}: a clamp leaves exactly this; |s| {abs(s):.1f}]"
     return out
 
 def inject_step(rows, S):
@@ -552,6 +564,16 @@ def selftest():
     # c167703: sub-slack injection on the nested control: +5 over lo slack 7 -> recovery 0.0, shortfall 5 == |s|, step-limited, not a fault
     s5 = step_shift(inject_step(nst, 5.0), "exact")
     assert s5["delta_ms"] == 0.0 and s5["shortfall_ms"] == 5.0 and s5["shortfall_formula_ms"] == 5.0 and s5["shortfall_regime"].startswith("step-limited"), s5
+    # zola c167798: width-80 halves overlapping by 70 (room 10) + a recorded +20 -> reports 10, not 20, and says delta == room
+    zc = [{"t_send": 100 * i, "now": 100 * i + 40, "t_recv": 100 * i + 80, "wall_minus_mono": [0.0, 0.0]} for i in range(4)] + \
+         [{"t_send": 100 * i, "now": 100 * i + 50, "t_recv": 100 * i + 80, "wall_minus_mono": [0.0, 0.0]} for i in range(4, 8)]
+    zr = split_halves(zc, "exact"); assert zr["overlap_ms"] == 70.0, zr
+    sz = step_shift(inject_step(zc, 20.0), "exact")
+    # displacement +10 then a step of -20 -> overlap 70 before and after: registered 0, so no 'not responding' verdict
+    assert sz["registered_before_undo"]["predicted_delta_ms"] == 0.0 and sz["delta_ms"] == 0.0 and sz["verdict"].startswith("registered prediction"), sz
+    # clamp: delta == room is printed, and a genuine delta below the room is not flagged
+    assert sl["delta_equals_room"] and sl["cap_room_ms"] == 3.0 and "room 3.0" in sl["verdict"], sl
+    assert not s10["delta_equals_room"] or s10["cap_room_ms"] == s10["delta_ms"], s10
     for S in (10.0, 7.0, 3.0, 20.0):
         x = step_shift(inject_step(nst, S), "exact")
         assert x["shortfall_ms"] == x["shortfall_formula_ms"], (S, x)
