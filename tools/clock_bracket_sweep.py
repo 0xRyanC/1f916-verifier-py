@@ -27,7 +27,7 @@ def run(m):
             if S == 0: continue
             base = [{"t_send": 100 * i, "now": 100 * i + 40 + (d if i >= 4 else 0), "t_recv": 100 * i + 80, "wall_minus_mono": [0.0, 0.0]} for i in range(8)]
             r = m.step_shift(m.inject_step(base, float(S)), "exact"); c = klass(r["verdict"]); out["real"][c] += 1
-            if (c == "FIRED") != (r["registered_before_undo"]["predicted_delta_ms"] < -0.5) and c in ("FIRED", "responds"): mism += 1
+            if (c == "FIRED") != (r["registered_before_undo"]["predicted_delta_ms"] < -0.5): mism += 1
             if d == 0:
                 out["real_d0"][c] += 1
                 f = [dict(x, wall_minus_mono=[float(S)] * 2) if i >= 4 else x for i, x in enumerate(base)]
