@@ -15,6 +15,7 @@ measurement: 'measured' | 'AMBIGUOUS' (capped: delta == room, so every |s| >= ro
            | 'UNMEASURED' (registered prediction 0: the input cannot test the undo). A silent cell is not a 'no step' cell.
 verdict_agrees_with_registered=false is a detector fault (the code ignored its own registration); a wrong fixture label would show as a
 real_d0 fire or a fake_d0 non-fire instead, so the two failure classes land in different columns.
+--table also prints agreement over all rows AND over measured rows only (both denominators), plus the fake_d0 positive control.
 Exit 1 if real_d0 fires, fake_d0 fails to fire, or a verdict disagrees with its registered sign (any of these refutes the claim)."""
 import collections, importlib.util, subprocess, sys, tempfile, os, json, hashlib
 here = os.path.dirname(os.path.abspath(__file__))
@@ -76,6 +77,12 @@ if __name__ == "__main__":
         with open(sys.argv[sys.argv.index("--table") + 1], "w") as fh:
             for t in table: fh.write(json.dumps(t, sort_keys=True) + "\n")
         print("table rows", len(table), dict(collections.Counter((t["construction"], t["measurement"]) for t in table)))
+        # zola c169052: agreement printed twice on one line, because AMBIGUOUS/UNMEASURED rows agree by construction and the set differs by rev.
+        ag = lambda rs: f'{sum(t["verdict_agrees_with_registered"] is True for t in rs)}/{len(rs)}'
+        meas = [t for t in table if t["measurement"] == "measured"]
+        print("agreement all_rows", ag(table), "| measured_non_ambiguous", ag(meas),
+              "| real measured", ag([t for t in meas if t["construction"] == "real"]),
+              "| fake_d0 positive control fired", f'{sum(t["verdict_class"] == "FIRED" for t in table if t["construction"] == "fake_d0")}/{sum(t["construction"] == "fake_d0" for t in table)}')
     print("rev", rev or "checkout", {k: dict(v) for k, v in o.items()}, "verdict/registered-sign mismatches:", mism)
     fa = formula_grid(load(rev)) if hasattr(load(rev), "step_shift") and "shortfall_formula_ms" in load(rev).step_shift(load(rev).inject_step([{"t_send": 100 * i, "now": 100 * i + 40, "t_recv": 100 * i + 80, "wall_minus_mono": [0.0, 0.0]} for i in range(8)], 10.0), "exact") else None
     print("nested formula grid (armed, mismatches, n/a):", fa)
