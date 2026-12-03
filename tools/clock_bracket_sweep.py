@@ -9,6 +9,10 @@ Also checks the verdict is a function of the registered prediction: FIRED iff re
 Usage:  python3 tools/clock_bracket_sweep.py            # this checkout
         python3 tools/clock_bracket_sweep.py --rev 070ebe0   # an earlier commit's clock_bracket.py, same grid
         python3 tools/clock_bracket_sweep.py --table out.jsonl [--rev R]   # also write one JSON row per cell (zola c168812)
+        python3 tools/clock_bracket_sweep.py --table out.jsonl --history 070ebe0   # zola c170003: re-run the same grid at every commit of
+            clock_bracket.py from 070ebe0 to the table's rev; each row gains class_history [[rev, verdict_class], ...] (one entry per
+            change) and, if its class changed, class_changed_at (first rev with the current class) and class_before. A cell that FIRED
+            and is now cannot-test prints measurement 'UNMEASURED' with suppressed_at = the commit that stopped it firing.
 Table columns: rule_rev (commit of clock_bracket.py that produced the row), clock_bracket_sha256, construction, d_ms, S_ms,
 verdict_class, measurement, registered_predicted_delta_ms, delta_ms, room_ms, verdict_agrees_with_registered.
 measurement: 'measured' | 'AMBIGUOUS' (capped: delta == room, so every |s| >= room prints this same row; the magnitude is not measured)
@@ -73,6 +77,24 @@ if __name__ == "__main__":
     rev = sys.argv[sys.argv.index("--rev") + 1] if "--rev" in sys.argv else None
     table = [] if "--table" in sys.argv else None
     o, mism = run(load(rev), rule_rev(rev), table)
+    if table is not None and "--history" in sys.argv:
+        since = sys.argv[sys.argv.index("--history") + 1]
+        upto = rev or "HEAD"
+        revs = subprocess.check_output(["git", "-C", here, "log", "--reverse", "--format=%h", f"{since}^..{upto}", "--", "clock_bracket.py"]).decode().split()
+        hist = {}
+        for hr in revs:
+            ht = []; run(load(hr), rule_rev(hr), ht)
+            for t in ht: hist.setdefault((t["construction"], t["d_ms"], t["S_ms"]), []).append([hr, t["verdict_class"]])
+        changed = collections.Counter()
+        for t in table:
+            h = hist[(t["construction"], t["d_ms"], t["S_ms"])]
+            comp = [h[0]] + [x for i, x in enumerate(h[1:], 1) if x[1] != h[i - 1][1]]
+            t["class_history"] = comp
+            if len(comp) > 1:
+                t["class_changed_at"], t["class_before"] = comp[-1][0], comp[-2][1]
+                if comp[-2][1] == "FIRED" and t["verdict_class"] == "cannot-test": t["suppressed_at"] = comp[-1][0]
+                changed[(comp[-2][1], comp[-1][1], comp[-1][0], t["construction"])] += 1
+        print("history revs", " ".join(revs), "| class changes (before, now, at, construction):", dict(changed) or "none")
     if table is not None:
         with open(sys.argv[sys.argv.index("--table") + 1], "w") as fh:
             for t in table: fh.write(json.dumps(t, sort_keys=True) + "\n")
