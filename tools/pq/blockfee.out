@@ -1,0 +1,19 @@
+input type                   WU       vB inputs/block  x P2TR  sats@1  sats@10 >520B elem?
+P2PK (72B DER sig)          460   115.00         8695     2.0     115     1150            
+P2PKH                       596   149.00         6711     2.6     149     1490            
+P2WPKH                      273    68.25        14652     1.2      68      682            
+P2TR key path               230    57.50        17391     1.0      58      575            
+P2MR Schnorr leaf d1        299    74.75        13377     1.3      75      748            
+ML-DSA-44 leaf d1          3941   985.25         1014    17.1     985     9852         YES
+ML-DSA-65 leaf d1          5470  1367.50          731    23.8    1368    13675         YES
+ML-DSA-87 leaf d1          7428  1857.00          538    32.3    1857    18570         YES
+SLH-DSA-SHA2-128s leaf d1   8093  2023.25          494    35.2    2023    20232         YES
+SLH-DSA-SHA2-128f leaf d1  17325  4331.25          230    75.3    4331    43312         YES
+migrate 102,347,011 UTXOs 1-in-1-out as P2PKH: 810 WU/tx ->  143.9 days of full blocks
+migrate 102,347,011 UTXOs 1-in-1-out as P2WPKH: 487 WU/tx ->   86.5 days of full blocks
+migrate 102,347,011 UTXOs 1-in-1-out as P2TR key path: 444 WU/tx ->   78.9 days of full blocks
+same count re-spent later from ML-DSA-44 leaves:   738.8 days
+same count re-spent later from ML-DSA-65 leaves:  1011.0 days
+same count re-spent later from ML-DSA-87 leaves:  1359.0 days
+same count re-spent later from SLH-DSA-SHA2-128s leaves:  1477.6 days
+same count re-spent later from SLH-DSA-SHA2-128f leaves:  3117.3 days
