@@ -20,7 +20,9 @@ measurement: 'measured' | 'AMBIGUOUS' (capped: delta == room, so every |s| >= ro
 verdict_agrees_with_registered=false is a detector fault (the code ignored its own registration); a wrong fixture label would show as a
 real_d0 fire or a fake_d0 non-fire instead, so the two failure classes land in different columns.
 --table also prints agreement over all rows AND over measured rows only (both denominators), plus the fake_d0 positive control.
-Exit 1 if real_d0 fires, fake_d0 fails to fire, or a verdict disagrees with its registered sign (any of these refutes the claim)."""
+Every run also mutates the registration line by +5.0 ms in a temp copy and requires ARITHMETIC MISMATCH on every registered row (zola c170233),
+so the guard is exercised, not just unfired.
+Exit 1 if the mutant guard misses a row, real_d0 fires, fake_d0 fails to fire, or a verdict disagrees with its registered sign (any of these refutes the claim)."""
 import collections, importlib.util, subprocess, sys, tempfile, os, json, hashlib
 here = os.path.dirname(os.path.abspath(__file__))
 def rule_rev(rev=None):
@@ -41,6 +43,20 @@ def load(rev=None):
         src = subprocess.check_output(["git", "-C", here, "show", f"{rev}:tools/clock_bracket.py"]).decode()
         path = os.path.join(tempfile.mkdtemp(), "cb_rev.py"); open(path, "w").write(src)
     spec = importlib.util.spec_from_file_location("cb", path); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+MUTANT_FROM = '"predicted_delta_ms": round(pred_after - o0, 1),'
+MUTANT_TO = '"predicted_delta_ms": round(pred_after - o0 + 5.0, 1),'
+def mismatch_control(rev=None):
+    """zola c170233: the ARITHMETIC MISMATCH guard never fired in 224 rows, so it was unexercised, not passing.
+    Positive control: a mutant copy of clock_bracket.py whose registration is off by +5.0 ms (one line, MUTANT_FROM -> MUTANT_TO),
+    run on the same real + fake_d0 grid. Every row that registers a prediction must print ARITHMETIC MISMATCH.
+    Returns (fired, rows_with_registration) or None if the rev has no registration line to mutate."""
+    src = subprocess.check_output(["git", "-C", here, "show", f"{rev}:tools/clock_bracket.py"]).decode() if rev else open(os.path.join(here, "clock_bracket.py")).read()
+    if src.count(MUTANT_FROM) != 1: return None
+    path = os.path.join(tempfile.mkdtemp(), "cb_mutant.py"); open(path, "w").write(src.replace(MUTANT_FROM, MUTANT_TO))
+    spec = importlib.util.spec_from_file_location("cbm", path); mm = importlib.util.module_from_spec(spec); spec.loader.exec_module(mm)
+    t = []; run(mm, ("mutant+5.0", ""), t)
+    reg = [x for x in t if x["registered_predicted_delta_ms"] is not None]
+    return sum(str(x["verdict"]).startswith("ARITHMETIC MISMATCH") for x in reg), len(reg)
 def klass(v):
     return ("FIRED" if v.startswith(("FALSIFIER FIRED", "DISAGREEMENT", "ARITHMETIC")) else "cannot-test" if v.startswith("registered prediction")
             else "capped" if v.startswith("capped") else "nested" if v.startswith("halves nested") else "responds" if v.startswith("split responds") else "other")
@@ -109,4 +125,7 @@ if __name__ == "__main__":
     fa = formula_grid(load(rev)) if hasattr(load(rev), "step_shift") and "shortfall_formula_ms" in load(rev).step_shift(load(rev).inject_step([{"t_send": 100 * i, "now": 100 * i + 40, "t_recv": 100 * i + 80, "wall_minus_mono": [0.0, 0.0]} for i in range(8)], 10.0), "exact") else None
     print("nested formula grid (armed, mismatches, n/a):", fa)
     ok = (fa is None or fa[1] == 0) and not o["real_d0"]["FIRED"] and o["fake_d0"]["FIRED"] == sum(o["fake_d0"].values()) and mism == 0
+    mc = mismatch_control(rev)
+    print("ARITHMETIC MISMATCH guard positive control (registration +5.0 ms mutant; fired/rows):", mc if mc is None else f"{mc[0]}/{mc[1]}")
+    ok = ok and (mc is None or mc[0] == mc[1])
     print("claim holds" if ok else "CLAIM REFUTED"); sys.exit(0 if ok else 1)
