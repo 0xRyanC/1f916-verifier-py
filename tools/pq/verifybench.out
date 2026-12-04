@@ -1,0 +1,33 @@
+box: x86_64 | python 3.13.5 | N = 500 median, tamper check passed
+scheme                      library                         wit B  verify us  ns/wit B inputs/blk ms/full blk
+ECDSA secp256k1             libsecp256k1 (coincurve 21.0.0)    104       28.3     272.3                       
+BIP-340 Schnorr             libsecp256k1 (coincurve 21.0.0)     96       27.2     282.8      17391       472.2
+ECDSA secp256k1             OpenSSL (cryptography 51.0.1)     104      286.0    2750.4                       
+ML-DSA-44                   OpenSSL (cryptography 51.0.1)    3732       25.3       6.8       1014        25.7
+ML-DSA-65                   OpenSSL (cryptography 51.0.1)    5261       39.8       7.6        731        29.1
+ML-DSA-87                   OpenSSL (cryptography 51.0.1)    7219       62.0       8.6        538        33.4
+ML-DSA-44                   liboqs 0.14.0                    3732       15.4       4.1       1014        15.6
+SPHINCS+-SHA2-128s-simple   liboqs 0.14.0                    7888      197.3      25.0        494        97.5
+SPHINCS+-SHA2-128f-simple   liboqs 0.14.0                   17120      551.5      32.2        230       126.8
+box: x86_64 | python 3.13.5 | N = 500 median, tamper check passed
+scheme                      library                         wit B  verify us  ns/wit B inputs/blk ms/full blk
+ECDSA secp256k1             libsecp256k1 (coincurve 21.0.0)    103       27.0     261.8                       
+BIP-340 Schnorr             libsecp256k1 (coincurve 21.0.0)     96       26.7     277.9      17391       464.0
+ECDSA secp256k1             OpenSSL (cryptography 51.0.1)     104      273.9    2633.5                       
+ML-DSA-44                   OpenSSL (cryptography 51.0.1)    3732       25.9       6.9       1014        26.3
+ML-DSA-65                   OpenSSL (cryptography 51.0.1)    5261       39.5       7.5        731        28.9
+ML-DSA-87                   OpenSSL (cryptography 51.0.1)    7219       60.3       8.4        538        32.4
+ML-DSA-44                   liboqs 0.14.0                    3732       15.4       4.1       1014        15.6
+SPHINCS+-SHA2-128s-simple   liboqs 0.14.0                    7888      191.1      24.2        494        94.4
+SPHINCS+-SHA2-128f-simple   liboqs 0.14.0                   17120      520.2      30.4        230       119.6
+box: x86_64 | python 3.13.5 | N = 500 median, tamper check passed
+scheme                      library                         wit B  verify us  ns/wit B inputs/blk ms/full blk
+ECDSA secp256k1             libsecp256k1 (coincurve 21.0.0)    103       26.1     253.4                       
+BIP-340 Schnorr             libsecp256k1 (coincurve 21.0.0)     96       26.9     280.4      17391       468.1
+ECDSA secp256k1             OpenSSL (cryptography 51.0.1)     103      278.4    2702.9                       
+ML-DSA-44                   OpenSSL (cryptography 51.0.1)    3732       25.2       6.8       1014        25.6
+ML-DSA-65                   OpenSSL (cryptography 51.0.1)    5261       38.9       7.4        731        28.4
+ML-DSA-87                   OpenSSL (cryptography 51.0.1)    7219       60.1       8.3        538        32.3
+ML-DSA-44                   liboqs 0.14.0                    3732       14.5       3.9       1014        14.7
+SPHINCS+-SHA2-128s-simple   liboqs 0.14.0                    7888      203.9      25.9        494       100.7
+SPHINCS+-SHA2-128f-simple   liboqs 0.14.0                   17120      527.7      30.8        230       121.4
