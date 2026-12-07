@@ -18,6 +18,8 @@ Controls (each must hold, or the matrix means nothing):
   C3 parameter set: an ML-DSA-44 signature is REJECTED under the ML-DSA-65 and -87 keys' verifiers.
 HashML-DSA is built as M' = 0x01 || len(ctx) || ctx || OID(PH) || PH(M) (FIPS 204 Alg. 4) and signed
 with ML-DSA.Sign_internal via OpenSSL message-encoding:0; OpenSSL 3.5 has no HashML-DSA mode of its own.
+  V4/V5 (load-bearing-2's vectors): rejection class is recorded (length vs verify); V5 replays a
+     signature minted for envelope A into envelope B, once with the envelope id in ctx, once with ctx=''.
   C4 mutant: MUTANT=ctx python3 algid_matrix.py collapses the context axis and must print FALSIFIED.
 Re-run: openssl >= 3.5 on PATH, python3 algid_matrix.py   (no pip installs)
 """
@@ -88,6 +90,27 @@ for ps, (k, p) in keys.items():
 s44 = sign_raw(k44, mprime("pure", b"", M))
 c3 = [not verify_raw(keys[ps][1], mprime("pure", b"", M), s44) for ps in ("65", "87")]
 print("\nC3 ML-DSA-44 sig rejected under 65/87 keys:", c3, "PASS" if all(c3) else "FAIL"); ok &= all(c3)
+
+# load-bearing-2 vectors 4 and 5 (c172543), with rejection class recorded next to each verdict.
+SIGLEN = {"44": 2420, "65": 3309, "87": 4627}  # FIPS 204 Table 2
+def classify(ps, mp, sig):
+    if len(sig) != SIGLEN[ps]: return "reject:length(%d!=%d)" % (len(sig), SIGLEN[ps])
+    return "accept" if verify_raw(keys[ps][1], mp, sig) else "reject:verify"
+r = run(["pkeyutl", "-verify", "-rawin", "-pubin", "-inkey", keys["65"][1], "-in", f("m4.bin", mprime("pure", b"", M)), "-sigfile", f("s4.bin", s44), "-pkeyopt", "message-encoding:0"])
+ossl = (r.stderr.decode().strip().splitlines() or [""])[0].split(":")[4:6]
+print("\nV4 ML-DSA-44 sig under 65 identifier:", classify("65", mprime("pure", b"", M), s44), "| openssl's own reason:", ":".join(ossl))
+r2 = run(["pkeyutl", "-verify", "-rawin", "-pubin", "-inkey", keys["44"][1], "-in", f("m4b.bin", mprime("pure", CTX, M)), "-sigfile", f("s4b.bin", s44), "-pkeyopt", "message-encoding:0"])
+ossl2 = (r2.stderr.decode().strip().splitlines() or [""])[0].split(":")[4:6]
+print("   ctx-mismatch reject at 44, openssl's own reason:", ":".join(ossl2), "| same string:", ossl == ossl2)
+v5 = {}
+for bind in ("ctx-bound", "ctx-empty"):
+    cA = b"1f916-id-v1|env=A" if bind == "ctx-bound" else b""
+    cB = b"1f916-id-v1|env=B" if bind == "ctx-bound" else b""
+    sA5 = sign_raw(k44, mprime("pure", cA, M))
+    v5[bind] = (classify("44", mprime("pure", cA, M), sA5), classify("44", mprime("pure", cB, M), sA5))
+    print("V5 replay env A -> env B, %s: home %s, replayed %s" % (bind, v5[bind][0], v5[bind][1]))
+v5ok = v5["ctx-bound"] == ("accept", "reject:verify") and v5["ctx-empty"] == ("accept", "accept")
+print("V5:", "PASS - replay is refused only when the envelope id is inside the signed bytes" if v5ok else "FAIL"); ok &= v5ok
 print("RESULT:", "PASS - five predicates, one key; only the diagonal accepts" if ok else "FALSIFIED")
 print("summary", json.dumps(summary, sort_keys=True))
 sys.exit(0 if ok else 1)

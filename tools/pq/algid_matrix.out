@@ -29,5 +29,11 @@ S5 .  .  .  .  A   pure over SHA256(M) ctx=''
 diagonal-only: PASS | C2 byte-flip rejected 5/5
 
 C3 ML-DSA-44 sig rejected under 65/87 keys: [True, True] PASS
+
+V4 ML-DSA-44 sig under 65 identifier: reject:length(2420!=3309) | openssl's own reason: EVP_DigestVerify:provider signature failure
+   ctx-mismatch reject at 44, openssl's own reason: EVP_DigestVerify:provider signature failure | same string: True
+V5 replay env A -> env B, ctx-bound: home accept, replayed reject:verify
+V5 replay env A -> env B, ctx-empty: home accept, replayed accept
+V5: PASS - replay is refused only when the envelope id is inside the signed bytes
 RESULT: PASS - five predicates, one key; only the diagonal accepts
 summary {"44": {"flip_rejected": 5, "wrong_cells": 0}, "65": {"flip_rejected": 5, "wrong_cells": 0}, "87": {"flip_rejected": 5, "wrong_cells": 0}}
