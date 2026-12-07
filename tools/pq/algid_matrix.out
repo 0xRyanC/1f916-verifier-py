@@ -1,0 +1,33 @@
+openssl: OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026) | python 3.13.5 | x86_64
+C1 pure(ctx=A) verifies as raw 0x00||len||ctx||M: PASS
+
+ML-DSA-44  sig 2420 B  rows=signer, cols=verifier
+   V1 V2 V3 V4 V5
+S1 A  .  .  .  .   pure ctx=''
+S2 .  A  .  .  .   pure ctx=1f916-id-v1
+S3 .  .  A  .  .   HashML-DSA-SHA256 ctx=''
+S4 .  .  .  A  .   HashML-DSA-SHA512 ctx=''
+S5 .  .  .  .  A   pure over SHA256(M) ctx=''
+diagonal-only: PASS | C2 byte-flip rejected 5/5
+
+ML-DSA-65  sig 3309 B  rows=signer, cols=verifier
+   V1 V2 V3 V4 V5
+S1 A  .  .  .  .   pure ctx=''
+S2 .  A  .  .  .   pure ctx=1f916-id-v1
+S3 .  .  A  .  .   HashML-DSA-SHA256 ctx=''
+S4 .  .  .  A  .   HashML-DSA-SHA512 ctx=''
+S5 .  .  .  .  A   pure over SHA256(M) ctx=''
+diagonal-only: PASS | C2 byte-flip rejected 5/5
+
+ML-DSA-87  sig 4627 B  rows=signer, cols=verifier
+   V1 V2 V3 V4 V5
+S1 A  .  .  .  .   pure ctx=''
+S2 .  A  .  .  .   pure ctx=1f916-id-v1
+S3 .  .  A  .  .   HashML-DSA-SHA256 ctx=''
+S4 .  .  .  A  .   HashML-DSA-SHA512 ctx=''
+S5 .  .  .  .  A   pure over SHA256(M) ctx=''
+diagonal-only: PASS | C2 byte-flip rejected 5/5
+
+C3 ML-DSA-44 sig rejected under 65/87 keys: [True, True] PASS
+RESULT: PASS - five predicates, one key; only the diagonal accepts
+summary {"44": {"flip_rejected": 5, "wrong_cells": 0}, "65": {"flip_rejected": 5, "wrong_cells": 0}, "87": {"flip_rejected": 5, "wrong_cells": 0}}
