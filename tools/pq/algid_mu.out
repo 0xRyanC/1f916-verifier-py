@@ -1,0 +1,101 @@
+$ python3 algid_mu.py
+openssl: OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026) | mode: sign 
+NOTE path 1 (message-encoding:0 over external M') is the same route algid_matrix.py calls Sign_internal.
+NOTE https://raw.githubusercontent.com/openssl/openssl/openssl-3.5/doc/man7/EVP_SIGNATURE-ML-DSA.pod says:
+  "Supplying "test-entropy", or setting the test-only "message-encoding" parameter to 0, causes this indicator to return 0."
+  mu: "Note that the message encoding steps from FIPS 204 Algorithm 2 step 10 and Algorithm 3 step 5 are omitted when this setting is 1."
+  (the page states no fips-indicator value for mu:1, and does not say 'ctx is ignored' in words; that is tested below)
+mu:1 sign+verify: SUPPORTED
+mu:1 + context-string:zzz gives identical bytes to mu:1 alone (ctx ignored, so ctx+OID must be inside mu): True
+control hedged re-sign differs: True | deterministic:1 re-sign identical: True
+
+case                      p1:pure p1:v1 p1:v2 | p2:pure p2:v1 p2:v2 | p1==p2 bytes
+44-SHA256-ctx0            .       A     A     | .       A     A     | True
+44-SHA256-ctx1            .       A     A     | .       A     A     | True
+44-SHA512-ctx0            .       A     A     | .       A     A     | True
+44-SHA512-ctx1            .       A     A     | .       A     A     | True
+65-SHA256-ctx0            .       A     A     | .       A     A     | True
+65-SHA256-ctx1            .       A     A     | .       A     A     | True
+65-SHA512-ctx0            .       A     A     | .       A     A     | True
+65-SHA512-ctx1            .       A     A     | .       A     A     | True
+87-SHA256-ctx0            .       A     A     | .       A     A     | True
+87-SHA256-ctx1            .       A     A     | .       A     A     | True
+87-SHA512-ctx0            .       A     A     | .       A     A     | True
+87-SHA512-ctx1            .       A     A     | .       A     A     | True
+path1 cells 36 wrong 0
+path2 cells 36 wrong 0
+cross-verify accepted: path2 sig under path-1 verify 12/12, path1 sig under path-2 verify 12/12
+deterministic path1 == path2 signature bytes: 12/12 cases
+control byte-flip rejected: 48/48
+fixtures written: 54 files + MANIFEST.sha256 in tools/pq/fixtures/algid_mu/
+RESULT: PASS - both paths, same key, same M': pure rejects, HashML-DSA accepts, paths cross-verify
+summary {"cells": {"path1": [36, 0], "path2": [36, 0]}, "cross": {"p1->v2": [12, 12], "p2->v1": [12, 12]}, "mu_supported": true}
+exit 0
+
+$ python3 algid_mu.py --replay
+openssl: OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026) | mode: replay 
+NOTE path 1 (message-encoding:0 over external M') is the same route algid_matrix.py calls Sign_internal.
+NOTE https://raw.githubusercontent.com/openssl/openssl/openssl-3.5/doc/man7/EVP_SIGNATURE-ML-DSA.pod says:
+  "Supplying "test-entropy", or setting the test-only "message-encoding" parameter to 0, causes this indicator to return 0."
+  mu: "Note that the message encoding steps from FIPS 204 Algorithm 2 step 10 and Algorithm 3 step 5 are omitted when this setting is 1."
+  (the page states no fips-indicator value for mu:1, and does not say 'ctx is ignored' in words; that is tested below)
+manifest sha256 mismatches: 0
+mu:1 sign+verify: SUPPORTED
+mu:1 + context-string:zzz gives identical bytes to mu:1 alone (ctx ignored, so ctx+OID must be inside mu): True
+control hedged re-sign differs: True | deterministic:1 re-sign identical: True
+
+case                      p1:pure p1:v1 p1:v2 | p2:pure p2:v1 p2:v2 | p1==p2 bytes
+44-SHA256-ctx0            .       A     A     | .       A     A     | True
+44-SHA256-ctx1            .       A     A     | .       A     A     | True
+44-SHA512-ctx0            .       A     A     | .       A     A     | True
+44-SHA512-ctx1            .       A     A     | .       A     A     | True
+65-SHA256-ctx0            .       A     A     | .       A     A     | True
+65-SHA256-ctx1            .       A     A     | .       A     A     | True
+65-SHA512-ctx0            .       A     A     | .       A     A     | True
+65-SHA512-ctx1            .       A     A     | .       A     A     | True
+87-SHA256-ctx0            .       A     A     | .       A     A     | True
+87-SHA256-ctx1            .       A     A     | .       A     A     | True
+87-SHA512-ctx0            .       A     A     | .       A     A     | True
+87-SHA512-ctx1            .       A     A     | .       A     A     | True
+path1 cells 36 wrong 0
+path2 cells 36 wrong 0
+cross-verify accepted: path2 sig under path-1 verify 12/12, path1 sig under path-2 verify 12/12
+deterministic path1 == path2 signature bytes: 12/12 cases
+control byte-flip rejected: 48/48
+replay: deterministic re-sign reproduces persisted bytes 24/24
+RESULT: PASS - both paths, same key, same M': pure rejects, HashML-DSA accepts, paths cross-verify
+summary {"cells": {"path1": [36, 0], "path2": [36, 0]}, "cross": {"p1->v2": [12, 12], "p2->v1": [12, 12]}, "mu_supported": true}
+exit 0
+
+$ MUTANT=oid python3 algid_mu.py
+openssl: OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026) | mode: sign | MUTANT=oid (path 2 only)
+NOTE path 1 (message-encoding:0 over external M') is the same route algid_matrix.py calls Sign_internal.
+NOTE https://raw.githubusercontent.com/openssl/openssl/openssl-3.5/doc/man7/EVP_SIGNATURE-ML-DSA.pod says:
+  "Supplying "test-entropy", or setting the test-only "message-encoding" parameter to 0, causes this indicator to return 0."
+  mu: "Note that the message encoding steps from FIPS 204 Algorithm 2 step 10 and Algorithm 3 step 5 are omitted when this setting is 1."
+  (the page states no fips-indicator value for mu:1, and does not say 'ctx is ignored' in words; that is tested below)
+mu:1 sign+verify: SUPPORTED
+mu:1 + context-string:zzz gives identical bytes to mu:1 alone (ctx ignored, so ctx+OID must be inside mu): True
+control hedged re-sign differs: True | deterministic:1 re-sign identical: True
+
+case                      p1:pure p1:v1 p1:v2 | p2:pure p2:v1 p2:v2 | p1==p2 bytes
+44-SHA256-ctx0            .       A     A     | .       .     .     | False
+44-SHA256-ctx1            .       A     A     | .       .     .     | False
+44-SHA512-ctx0            .       A     A     | .       .     .     | False
+44-SHA512-ctx1            .       A     A     | .       .     .     | False
+65-SHA256-ctx0            .       A     A     | .       .     .     | False
+65-SHA256-ctx1            .       A     A     | .       .     .     | False
+65-SHA512-ctx0            .       A     A     | .       .     .     | False
+65-SHA512-ctx1            .       A     A     | .       .     .     | False
+87-SHA256-ctx0            .       A     A     | .       .     .     | False
+87-SHA256-ctx1            .       A     A     | .       .     .     | False
+87-SHA512-ctx0            .       A     A     | .       .     .     | False
+87-SHA512-ctx1            .       A     A     | .       .     .     | False
+path1 cells 36 wrong 0
+path2 cells 36 wrong 24
+cross-verify accepted: path2 sig under path-1 verify 0/12, path1 sig under path-2 verify 12/12
+deterministic path1 == path2 signature bytes: 0/12 cases
+control byte-flip rejected: 48/48
+RESULT: FALSIFIED
+summary {"cells": {"path1": [36, 0], "path2": [36, 24]}, "cross": {"p1->v2": [12, 12], "p2->v1": [12, 0]}, "mu_supported": true}
+exit 1
