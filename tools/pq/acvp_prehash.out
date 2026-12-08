@@ -1,0 +1,86 @@
+openssl: OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026) | ACVP-Server commit: c719d09ba78c58c8a2083f0967c23fafb2e088bc | extract sha256: 9ac9190b55e99d6b 
+
+DETERMINISTIC preHash groups (sign over our M', compare bytes to NIST signature)
+paramset   hashAlg       cases path1 m/x path2 m/x
+ML-DSA-44  SHA2-224          1     1/0       1/0  
+ML-DSA-44  SHA2-256          2     2/0       2/0  
+ML-DSA-44  SHA2-384          1     1/0       1/0  
+ML-DSA-44  SHA2-512          1     1/0       1/0  
+ML-DSA-44  SHA2-512/224      2     2/0       2/0  
+ML-DSA-44  SHA2-512/256      1     1/0       1/0  
+ML-DSA-44  SHA3-224          1     1/0       1/0  
+ML-DSA-44  SHA3-256          1     1/0       1/0  
+ML-DSA-44  SHA3-384          2     2/0       2/0  
+ML-DSA-44  SHA3-512          1     1/0       1/0  
+ML-DSA-44  SHAKE-128         1     1/0       1/0  
+ML-DSA-44  SHAKE-256         1     1/0       1/0  
+ML-DSA-65  SHA2-224          2     2/0       2/0  
+ML-DSA-65  SHA2-256          1     1/0       1/0  
+ML-DSA-65  SHA2-384          1     1/0       1/0  
+ML-DSA-65  SHA2-512          1     1/0       1/0  
+ML-DSA-65  SHA2-512/224      1     1/0       1/0  
+ML-DSA-65  SHA2-512/256      2     2/0       2/0  
+ML-DSA-65  SHA3-224          1     1/0       1/0  
+ML-DSA-65  SHA3-256          1     1/0       1/0  
+ML-DSA-65  SHA3-384          1     1/0       1/0  
+ML-DSA-65  SHA3-512          2     2/0       2/0  
+ML-DSA-65  SHAKE-128         1     1/0       1/0  
+ML-DSA-65  SHAKE-256         1     1/0       1/0  
+ML-DSA-87  SHA2-224          1     1/0       1/0  
+ML-DSA-87  SHA2-256          2     2/0       2/0  
+ML-DSA-87  SHA2-384          1     1/0       1/0  
+ML-DSA-87  SHA2-512          1     1/0       1/0  
+ML-DSA-87  SHA2-512/224      1     1/0       1/0  
+ML-DSA-87  SHA2-512/256      1     1/0       1/0  
+ML-DSA-87  SHA3-224          1     1/0       1/0  
+ML-DSA-87  SHA3-256          2     2/0       2/0  
+ML-DSA-87  SHA3-384          1     1/0       1/0  
+ML-DSA-87  SHA3-512          2     2/0       2/0  
+ML-DSA-87  SHAKE-128         1     1/0       1/0  
+ML-DSA-87  SHAKE-256         1     1/0       1/0  
+TOTAL                       45    45/0      45/0  
+
+NON-DETERMINISTIC preHash groups (verify NIST sig over our M'; re-sign with vector rnd via hextest-entropy)
+paramset   hashAlg       cases v1 acc v2 acc  p1 rnd=  p2 rnd=
+ML-DSA-44  SHA2-224          1      1      1        1        1
+ML-DSA-44  SHA2-256          1      1      1        1        1
+ML-DSA-44  SHA2-384          2      2      2        2        2
+ML-DSA-44  SHA2-512          1      1      1        1        1
+ML-DSA-44  SHA2-512/224      1      1      1        1        1
+ML-DSA-44  SHA2-512/256      1      1      1        1        1
+ML-DSA-44  SHA3-224          2      2      2        2        2
+ML-DSA-44  SHA3-256          1      1      1        1        1
+ML-DSA-44  SHA3-384          1      1      1        1        1
+ML-DSA-44  SHA3-512          2      2      2        2        2
+ML-DSA-44  SHAKE-128         1      1      1        1        1
+ML-DSA-44  SHAKE-256         1      1      1        1        1
+ML-DSA-65  SHA2-224          1      1      1        1        1
+ML-DSA-65  SHA2-256          2      2      2        2        2
+ML-DSA-65  SHA2-384          1      1      1        1        1
+ML-DSA-65  SHA2-512          1      1      1        1        1
+ML-DSA-65  SHA2-512/224      2      2      2        2        2
+ML-DSA-65  SHA2-512/256      1      1      1        1        1
+ML-DSA-65  SHA3-224          1      1      1        1        1
+ML-DSA-65  SHA3-256          1      1      1        1        1
+ML-DSA-65  SHA3-384          1      1      1        1        1
+ML-DSA-65  SHA3-512          1      1      1        1        1
+ML-DSA-65  SHAKE-128         2      2      2        2        2
+ML-DSA-65  SHAKE-256         1      1      1        1        1
+ML-DSA-87  SHA2-224          1      1      1        1        1
+ML-DSA-87  SHA2-256          1      1      1        1        1
+ML-DSA-87  SHA2-384          2      2      2        2        2
+ML-DSA-87  SHA2-512          1      1      1        1        1
+ML-DSA-87  SHA2-512/224      1      1      1        1        1
+ML-DSA-87  SHA2-512/256      1      1      1        1        1
+ML-DSA-87  SHA3-224          1      1      1        1        1
+ML-DSA-87  SHA3-256          1      1      1        1        1
+ML-DSA-87  SHA3-384          1      1      1        1        1
+ML-DSA-87  SHA3-512          2      2      2        2        2
+ML-DSA-87  SHAKE-128         2      2      2        2        2
+ML-DSA-87  SHAKE-256         1      1      1        1        1
+TOTAL                       45     45     45       45       45
+
+skipped (hashAlg without PH/OID here): none
+sk import: openssl-derived pk == vector pk 90/90, import errors 0
+RESULT: PASS - our M' construction reproduces NIST HashML-DSA bytes through both OpenSSL paths
+summary {"det": [45, 45, 0, 45, 0], "nondet": [45, 45, 45, 45, 45], "skipped": 0, "mutant": false, "acvp": "c719d09ba78c58c8a2083f0967c23fafb2e088bc"}
