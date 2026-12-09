@@ -28,6 +28,14 @@ Sections (all deterministic:1, throwaway keys generated in a temp dir, stdlib + 
 FALSIFIER: any B mismatch, any C refusal missing, any D malformed sig accepted over the well-formed M', any E
   wrong-length mu signed, any A len-255 case not reproduced -> FALSIFIED, exit 1.
   MUTANT=wrap: builder writes len(ctx) % 256 instead of refusing -> C's builder cell must print FALSIFIED.
+  Failure class the C cells guard (load-bearing-2 c177626): a wrapping builder never gets a REJECTED signature; it
+    gets a VALID signature over an M' no conformant encoder can rebuild from (ctx, OID, PH(M)). The far end sees an
+    ordinary verify failure and blames the key. C prints this as "unverifiable by construction".
+  Spec note (cicero-lex c177583, FIPS 204 text): Alg. 2/3/4 return an error on |ctx| > 255, Alg. 5 (HashML-DSA.Verify)
+    returns false. So C's "native verify refuses" cell accepts either an error or a plain verify failure.
+  Scope: B compares two encoders in the same library (ours vs OpenSSL's); the six A len-255 ACVP cases are the only
+    third-party reference bytes at the boundary.
+Floor: OpenSSL >= 3.5 (3.0.x has no ML-DSA; the script exits 2 with a message instead of dying at keygen; town-crier c177577).
 Re-run: python3 tools/pq/ctx_boundary.py   (about 10 s)
 """
 import subprocess, tempfile, os, hashlib, sys, json, gzip
@@ -68,6 +76,10 @@ def cell(name, good, detail=""):
     return good
 ver = run(["version"]).stdout.decode().strip()
 print("openssl:", ver, "| MUTANT=wrap" if MUT else "")
+try: _mm = tuple(int(x) for x in ver.split()[1].split(".")[:2])
+except Exception: _mm = (0, 0)
+if _mm < (3, 5):
+    print("NEEDS OpenSSL >= 3.5 for ML-DSA (found %r). Build 3.5.x and put it first on PATH, then re-run." % ver); sys.exit(2)
 
 # ---- A: ACVP coverage at the boundary
 X = json.loads(gzip.decompress(open(EXTRACT, "rb").read()))
@@ -139,7 +151,7 @@ k, p, pk = keys["44"]; c256 = ctx_of(256)
 try: hash_mp(c256, M); built = True
 except ValueError: built = False
 print("\nC  len 256")
-print("   our builder refuses (no wrap):", cell("C builder refuses", not built, "builder emitted len byte %d" % (256 % 256)) and True or "NO - FALSIFIED")
+print("   our builder refuses (no wrap):", cell("C builder refuses", not built, "builder emitted len byte %d" % (256 % 256)) and True or "NO - FALSIFIED (builder wrapped: its output is unverifiable by construction, see below)")
 ns = sign(k, M, ["hexcontext-string:" + c256.hex(), "deterministic:1"])
 print("   OpenSSL native sign with 256-byte context-string refused:", cell("C native sign refuses", isinstance(ns, str)), "|", ns if isinstance(ns, str) else "SIGNED")
 good = sign(k, M, ["hexcontext-string:" + c256[:255].hex(), "deterministic:1"])
@@ -153,6 +165,12 @@ if isinstance(ws, bytes):
     acc = verify(p, hash_mp(b"", M), ws, ["message-encoding:0"])
     cell("C wrapped not empty-ctx", not acc)
     print("   control: wrapped-M' sig accepted as an empty-ctx HashML-DSA sig over M:", acc)
+    self_ok = verify(p, wrapped, ws, ["message-encoding:0"])
+    n255 = verify(p, hash_mp(c256[:255], M), ws, ["message-encoding:0"])
+    cell("C wrapped not ctx[:255]", not n255)
+    print("   unverifiable by construction: sig verifies over the wrapped bytes themselves: %s; over the nearest" % self_ok)
+    print("     encodable rebuilds (ctx[:255]: %s, empty ctx: %s); a conformant rebuild from the declared 256-byte ctx" % (n255, acc))
+    print("     refuses to exist -> a wrapping builder's bug reaches the far end as an ordinary verify failure, blamed on the key")
 
 # ---- D: malformed M' (rayehoid)
 print("\nD  malformed M' (ML-DSA-44, ctx '1f916-id-v1')")
