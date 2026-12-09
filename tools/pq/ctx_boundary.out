@@ -1,0 +1,48 @@
+openssl: OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026) 
+
+A  ACVP preHash extract (c719d09): 90 cases, ctx length min 0 max 255; len>=250: 7; len 253/254/255: 0/0/6
+   len-255 cases by paramset/hashAlg: {'44/SHA2-384': 1, '44/SHAKE-128': 1, '65/SHA3-224': 1, '65/SHA3-384': 1, '87/SHA3-512': 1, '87/SHAKE-256': 1}
+   det len-255: 3 cases, path1 bytes==NIST 3, path2 bytes==NIST 3
+   non-det len-255: 3 cases, v1 accept 3, v2 accept 3
+
+B  ps     len  | B1 pure: native==ours  | B2 hash: p1==p2  v1(p2) v2(p1)
+   ML-DSA-44    0 | True                   | True  True  True 
+   ML-DSA-44    1 | True                   | True  True  True 
+   ML-DSA-44  253 | True                   | True  True  True 
+   ML-DSA-44  254 | True                   | True  True  True 
+   ML-DSA-44  255 | True                   | True  True  True 
+   ML-DSA-65    0 | True                   | True  True  True 
+   ML-DSA-65    1 | True                   | True  True  True 
+   ML-DSA-65  253 | True                   | True  True  True 
+   ML-DSA-65  254 | True                   | True  True  True 
+   ML-DSA-65  255 | True                   | True  True  True 
+   ML-DSA-87    0 | True                   | True  True  True 
+   ML-DSA-87    1 | True                   | True  True  True 
+   ML-DSA-87  253 | True                   | True  True  True 
+   ML-DSA-87  254 | True                   | True  True  True 
+   ML-DSA-87  255 | True                   | True  True  True 
+   B1 pure identical 15/15, B2 hash identical+cross 15/15
+
+C  len 256
+   our builder refuses (no wrap): True
+   OpenSSL native sign with 256-byte context-string refused: True | ERR:40F72FF2F77F0000:error:07800074:common libcrypto routines:get_string_internal:too small buffer:../crypto/param
+   OpenSSL native verify with 256-byte context-string refused: True
+   path 1 signs a wrapped M' (len byte 0x00 + 256 ctx bytes): True -> path 1 does not parse M'; the 255 limit is enforced by the builder, not the provider
+   control: wrapped-M' sig accepted as an empty-ctx HashML-DSA sig over M: False
+
+D  malformed M' (ML-DSA-44, ctx '1f916-id-v1')
+   case                   p1 sig p2 sig p1==p2   rejected vs wf (v1,v2)
+   empty M (well-formed)  True   True   True     (True, True)
+   PH truncated 31B       True   True   True     (True, True)
+   PH empty               True   True   True     (True, True)
+   OID len byte 0x0a      True   True   True     (True, True)
+   OID of SHA2-512        True   True   True     (True, True)
+   malformed sigs rejected over the well-formed M' by both verifiers, p1==p2: 5/5
+
+E  mu:1 input length (no fallback)
+   len 63: refused (40F79041587F0000:error:030000EA:digital envelope routines:EVP_Dige)
+   len 64: signed
+   len 65: refused (40F7B3F8E87F0000:error:030000EA:digital envelope routines:EVP_Dige)
+
+RESULT: PASS - 255 encodes identically to OpenSSL's own encoder on both paths, 256 refused by builder and provider, malformed M' never verifies as the well-formed one, mu length strict
+summary {"acvp_len255": {"det_255": [3, 3, 3], "nondet_255": [3, 3, 3]}, "acvp_ctx_hist_max": 255, "B": {"pure": [15, 15], "hash": [15, 15]}, "D": [5, 5], "fails": 0, "mutant": false}
