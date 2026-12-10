@@ -38,10 +38,14 @@ FALSIFIER: any cell above disagreeing -> FALSIFIED, exit 1.
   X  optional (LIBOQS2=/path/liboqs.so >= 0.17): the PUBLIC External-mu API (ML-DSA-xx-extmu, mldsa-native, a third
      code base): NIST preHash signatures accepted via mu; same-key cross-verification with OpenSSL path 1 and the
      pq-crystals verifier; 63/65-byte mu refused. extmu signing is hedged, so X checks acceptance, not bytes.
+  N  with the same 0.17 build: mldsa-native's own HashML-DSA API (signature_pre_hash_internal, exported but not an OQS_
+     API): it builds M' itself from (PH, ctx, hashalg). Deterministic bytes == NIST on all 12 hashAlgs, and == our
+     builder's bytes at ctx 0/1/253/254/255 on the same key; 256 refused. This is the cell that checks our builder
+     against a second encoder (MUTANT=len2 fails it).
 NOT COVERED: liboqs's ML-DSA and OpenSSL's are two code bases, but both follow FIPS 204; a shared spec misreading
   would pass here. The NIST ACVP bytes in A are the only third-party reference.
   B feeds OUR M' to all three signers, so it is blind to builder bugs by design (MUTANT=len2 still passes B);
-  A (NIST bytes) and P (OpenSSL's own pure encoder vs liboqs's) are where the builder is checked.
+  A (NIST bytes), P (OpenSSL's and liboqs's own pure encoders) and N (mldsa-native's own HashML-DSA encoder) check it.
 Re-run: python3 tools/pq/hashmldsa_xlib.py   (under 3 s)
 """
 import ctypes, os, subprocess, sys, tempfile, json, gzip, hashlib, platform
@@ -261,7 +265,43 @@ if X2:
 else:
     print("\nX  skipped (no liboqs >= 0.17 at LIBOQS2); the extmu seat is optional")
 
+# ---- N: mldsa-native's OWN HashML-DSA encoder (signature_pre_hash_internal), deterministic, from the same liboqs >= 0.17
+N2 = None
+if X2:
+    MLDH = {"SHA2-224": 1, "SHA2-256": 2, "SHA2-384": 3, "SHA2-512": 4, "SHA2-512/224": 5, "SHA2-512/256": 6,
+            "SHA3-224": 7, "SHA3-256": 8, "SHA3-384": 9, "SHA3-512": 10, "SHAKE-128": 11, "SHAKE-256": 12}
+    NF = {}
+    for ps in ("44", "65", "87"):
+        try:
+            f1 = getattr(L2, "PQCP_MLDSA_NATIVE_MLDSA%s_C_signature_pre_hash_internal" % ps); f2 = getattr(L2, "PQCP_MLDSA_NATIVE_MLDSA%s_C_verify_pre_hash_internal" % ps)
+        except AttributeError: continue
+        f1.argtypes = [u8p, u8p, sz, u8p, sz, u8p, u8p, ctypes.c_int]; f2.argtypes = [u8p, u8p, sz, u8p, sz, u8p, ctypes.c_int]
+        NF[ps] = (f1, f2)
+    if len(NF) == 3:
+        def nsign(ps, phv, ctx, sk, h):
+            buf = ctypes.create_string_buffer(SIGLEN[ps]); r = NF[ps][0](buf, phv, len(phv), ctx, len(ctx), bytes(32), sk, h)
+            return buf.raw if r == 0 else None
+        def nverify(ps, phv, ctx, sig, pk, h): return NF[ps][1](sig, phv, len(phv), ctx, len(ctx), pk, h) == 0
+        N2 = {"nist_det_bytes": [0, 0], "nist_nondet": [0, 0], "same_key_bytes": [0, 0], "ctx256_refused": None}
+        print("\nN  mldsa-native signature_pre_hash_internal (liboqs %s, its OWN M' encoder, rnd = 0): our builder is not in this path" % X2["version"])
+        for g in X["groups"]:
+            ps = g["parameterSet"][-2:]
+            for t in g["tests"]:
+                sk, pk, m, ctx = (bytes.fromhex(t[f]) for f in ("sk", "pk", "message", "context")); exp = bytes.fromhex(t["signature"])
+                phv, h = ph(t["hashAlg"], m), MLDH[t["hashAlg"]]
+                if g["deterministic"]: c = N2["nist_det_bytes"]; c[0] += 1; c[1] += cell("N det tc%d" % t["tcId"], nsign(ps, phv, ctx, sk, h) == exp)
+                else: c = N2["nist_nondet"]; c[0] += 1; c[1] += cell("N nondet tc%d" % t["tcId"], nverify(ps, phv, ctx, exp, pk, h))
+        for ps, k in K.items():
+            for n in LENS:
+                ctx = ctx_of(n); dg = hashlib.sha256(M).digest()
+                ours = isign(ps, hash_pre(ctx), OID256 + dg, k["sk"])  # pq-crystals over OUR M'
+                N2["same_key_bytes"][0] += 1; N2["same_key_bytes"][1] += cell("N same-key %s len%d" % (ps, n), nsign(ps, dg, ctx, k["sk"], 2) == ours)
+        N2["ctx256_refused"] = cell("N ctx256", nsign("44", hashlib.sha256(M).digest(), ctx_of(256), K["44"]["sk"], 2) is None)
+        print("   NIST preHash extract (12 hashAlgs): det bytes == NIST %d/%d, non-det accepted %d/%d" % tuple(N2["nist_det_bytes"] + N2["nist_nondet"]))
+        print("   same key, ctx 0/1/253/254/255 x 44/65/87: mldsa-native(own encoder) == pq-crystals over OUR M' (== OpenSSL p1/p2, section B): %d/%d" % tuple(N2["same_key_bytes"]))
+        print("   256-byte ctx refused (MLD_ERR_INVALID_ARG):", N2["ctx256_refused"])
+
 for f in fails[:12]: print("FAIL", f)
-print("\nRESULT:", "PASS - liboqs (pq-crystals ref) reproduces NIST HashML-DSA bytes and OpenSSL's on the same key; pure ctx cells agree both directions" if ok else "FALSIFIED")
-print("summary", json.dumps({"A": A, "B": B, "P": P, "X": X2, "fails": len(fails), "mutant": MUT or None}))
+print("\nRESULT:", "PASS - non-OpenSSL HashML-DSA signers reproduce NIST bytes and OpenSSL's on the same key at ctx 0..255; pure ctx cells agree both directions" if ok else "FALSIFIED")
+print("summary", json.dumps({"A": A, "B": B, "P": P, "X": X2, "N": N2, "fails": len(fails), "mutant": MUT or None}))
 sys.exit(0 if ok else 1)
