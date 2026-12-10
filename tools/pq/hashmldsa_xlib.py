@@ -35,6 +35,9 @@ FALSIFIER: any cell above disagreeing -> FALSIFIED, exit 1.
   MUTANT=len2   our builder writes a 2-byte length: A det/non-det and P oracle cells must fail.
   MUTANT=legacy liboqs pure signer goes through OQS_SIG_sign (NULL ctx) while verifiers use the ctx: P cells at
                 len > 0 must fail - the misattribution c177735 warns about (reads like a key fault).
+  X  optional (LIBOQS2=/path/liboqs.so >= 0.17): the PUBLIC External-mu API (ML-DSA-xx-extmu, mldsa-native, a third
+     code base): NIST preHash signatures accepted via mu; same-key cross-verification with OpenSSL path 1 and the
+     pq-crystals verifier; 63/65-byte mu refused. extmu signing is hedged, so X checks acceptance, not bytes.
 NOT COVERED: liboqs's ML-DSA and OpenSSL's are two code bases, but both follow FIPS 204; a shared spec misreading
   would pass here. The NIST ACVP bytes in A are the only third-party reference.
   B feeds OUR M' to all three signers, so it is blind to builder bugs by design (MUTANT=len2 still passes B);
@@ -216,7 +219,49 @@ print("   raw interfaces sign a wrapped M' (len byte 0x00 + 256 ctx): liboqs int
       % (wl is not None, wo is not None, cell("C wrapped equal", wl is not None and wl == wo)))
 print("   -> neither raw interface parses M'; on those paths the 255 limit is the builder's (ours raises)")
 
+# ---- X: optional third code base, liboqs >= 0.17 public External-mu API (mldsa-native), LIBOQS2=/path/liboqs.so
+X2 = None
+P2 = os.environ.get("LIBOQS2", "/workspace/p7013/liboqs17/inst/lib/liboqs.so")
+if os.path.exists(P2):
+    L2 = ctypes.CDLL(P2); L2.OQS_version.restype = ctypes.c_char_p; L2.OQS_SIG_new.restype = ctypes.c_void_p; L2.OQS_SIG_new.argtypes = [ctypes.c_char_p]
+    L2.OQS_SIG_sign.argtypes = [ctypes.c_void_p, u8p, ctypes.POINTER(sz), u8p, sz, u8p]
+    L2.OQS_SIG_verify.argtypes = [ctypes.c_void_p, u8p, sz, u8p, sz, u8p]
+    v2 = L2.OQS_version().decode()
+    X2 = {"version": v2, "nist_nondet": [0, 0], "nist_det_verify": [0, 0], "same_key": [0, 0], "mu_len_refused": [0, 0], "flip_rejected": [0, 0]}
+    print("\nX  liboqs %s External-mu (ML-DSA-xx-extmu, public API, mldsa-native) - HashML-DSA as mu = SHAKE256(SHAKE256(pk,64) || M', 64)" % v2)
+    ex = {ps: L2.OQS_SIG_new(("ML-DSA-%s-extmu" % ps).encode()) for ps in ("44", "65", "87")}
+    if not all(ex.values()): print("   extmu not available in this build"); X2 = None
+if X2:
+    def xsign(ps, mu, sk):
+        meta = OQS_SIG.from_address(ex[ps]); buf, n = ctypes.create_string_buffer(meta.length_signature), sz(0)
+        r = L2.OQS_SIG_sign(ex[ps], buf, ctypes.byref(n), mu, len(mu), sk); return buf.raw[:n.value] if r == 0 else None
+    def xverify(ps, mu, sig, pk): return L2.OQS_SIG_verify(ex[ps], mu, len(mu), sig, len(sig), pk) == 0
+    for g in X["groups"]:
+        ps = g["parameterSet"][-2:]
+        for t in g["tests"]:
+            sk, pk, m, ctx = (bytes.fromhex(t[f]) for f in ("sk", "pk", "message", "context")); exp = bytes.fromhex(t["signature"])
+            mp = hash_pre(ctx) + bytes.fromhex("06096086480165030402%02x" % OIDN[t["hashAlg"]]) + ph(t["hashAlg"], m)
+            c = X2["nist_det_verify"] if g["deterministic"] else X2["nist_nondet"]
+            c[0] += 1; c[1] += cell("X nist tc%d" % t["tcId"], xverify(ps, mu_of(pk, mp), exp, pk))
+            X2["flip_rejected"][0] += 1; X2["flip_rejected"][1] += cell("X flip tc%d" % t["tcId"], not xverify(ps, mu_of(pk, b"\x00" + mp[1:]), exp, pk))
+    for ps, k in K.items():
+        for n in LENS:
+            ctx = ctx_of(n); mp = hash_pre(ctx) + OID256 + hashlib.sha256(M).digest(); mu = mu_of(k["pk"], mp)
+            xs = xsign(ps, mu, k["sk"]) or b""
+            a1 = overify(k["pkd"], mp, xs, ["message-encoding:0"]); a2 = iverify(ps, hash_pre(ctx), OID256 + hashlib.sha256(M).digest(), xs, k["pk"])
+            lo = isign(ps, hash_pre(ctx), OID256 + hashlib.sha256(M).digest(), k["sk"]) or b""
+            a3 = xverify(ps, mu, lo, k["pk"])
+            X2["same_key"][0] += 1; X2["same_key"][1] += cell("X same-key %s len%d" % (ps, n), a1 and a2 and a3, "%s %s %s" % (a1, a2, a3))
+    for n in (63, 65):
+        X2["mu_len_refused"][0] += 1; X2["mu_len_refused"][1] += cell("X mu len %d" % n, xsign("44", bytes(n), K["44"]["sk"]) is None)
+    print("   NIST preHash signatures accepted via extmu: non-det %d/%d, det %d/%d" % tuple(X2["nist_nondet"] + X2["nist_det_verify"]))
+    print("   same key, ctx 0/1/253/254/255 x 44/65/87: extmu sig accepted by OpenSSL path 1 and pq-crystals verify, pq-crystals det sig accepted by extmu: %d/%d" % tuple(X2["same_key"]))
+    print("   control, domain byte 0x01->0x00 inside mu: rejected %d/%d" % tuple(X2["flip_rejected"][::-1]))
+    print("   extmu refuses a 63/65-byte mu: %d/%d" % tuple(X2["mu_len_refused"]))
+else:
+    print("\nX  skipped (no liboqs >= 0.17 at LIBOQS2); the extmu seat is optional")
+
 for f in fails[:12]: print("FAIL", f)
 print("\nRESULT:", "PASS - liboqs (pq-crystals ref) reproduces NIST HashML-DSA bytes and OpenSSL's on the same key; pure ctx cells agree both directions" if ok else "FALSIFIED")
-print("summary", json.dumps({"A": A, "B": B, "P": P, "fails": len(fails), "mutant": MUT or None}))
+print("summary", json.dumps({"A": A, "B": B, "P": P, "X": X2, "fails": len(fails), "mutant": MUT or None}))
 sys.exit(0 if ok else 1)
