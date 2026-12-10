@@ -1,0 +1,54 @@
+openssl: OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026) | liboqs 0.14.0 | x86_64 | avx2 internal 
+
+A  NIST ACVP preHash (c719d09) through liboqs ref signature_internal/verify_internal (6 cases have a 255-byte ctx)
+   det: 45 cases, liboqs bytes == NIST 45
+   non-det: 45 cases, liboqs verify accepts NIST 45
+   control, domain byte 0x01->0x00: 90 signatures, rejected 90
+
+B  HashML-DSA SHA2-256, same key | liboqs-ref == OSSL p1 == OSSL p2 | avx2==ref | OSSL verifies liboqs | liboqs verifies OSSL
+   ML-DSA-44 len   0 | True  | True  | True  | True 
+   ML-DSA-44 len   1 | True  | True  | True  | True 
+   ML-DSA-44 len 253 | True  | True  | True  | True 
+   ML-DSA-44 len 254 | True  | True  | True  | True 
+   ML-DSA-44 len 255 | True  | True  | True  | True 
+   ML-DSA-65 len   0 | True  | True  | True  | True 
+   ML-DSA-65 len   1 | True  | True  | True  | True 
+   ML-DSA-65 len 253 | True  | True  | True  | True 
+   ML-DSA-65 len 254 | True  | True  | True  | True 
+   ML-DSA-65 len 255 | True  | True  | True  | True 
+   ML-DSA-87 len   0 | True  | True  | True  | True 
+   ML-DSA-87 len   1 | True  | True  | True  | True 
+   ML-DSA-87 len 253 | True  | True  | True  | True 
+   ML-DSA-87 len 254 | True  | True  | True  | True 
+   ML-DSA-87 len 255 | True  | True  | True  | True 
+   B three-signer identical + cross-verified: 15/15
+
+P  pure ML-DSA | liboqs signs -> OSSL native ok, path-1 oracle ok, 2-byte len / no len rejected | OSSL signs -> liboqs ok, ctx[:-1] rejected
+   ML-DSA-44 len   0 | True  True  | True  True  | True  True 
+   ML-DSA-44 len   1 | True  True  | True  True  | True  True 
+   ML-DSA-44 len 253 | True  True  | True  True  | True  True 
+   ML-DSA-44 len 254 | True  True  | True  True  | True  True 
+   ML-DSA-44 len 255 | True  True  | True  True  | True  True 
+   ML-DSA-44 legacy OQS_SIG_sign: OSSL no-ctx ok True, liboqs ctx len0 ok True, ctx=00 rejected True
+   ML-DSA-65 len   0 | True  True  | True  True  | True  True 
+   ML-DSA-65 len   1 | True  True  | True  True  | True  True 
+   ML-DSA-65 len 253 | True  True  | True  True  | True  True 
+   ML-DSA-65 len 254 | True  True  | True  True  | True  True 
+   ML-DSA-65 len 255 | True  True  | True  True  | True  True 
+   ML-DSA-65 legacy OQS_SIG_sign: OSSL no-ctx ok True, liboqs ctx len0 ok True, ctx=00 rejected True
+   ML-DSA-87 len   0 | True  True  | True  True  | True  True 
+   ML-DSA-87 len   1 | True  True  | True  True  | True  True 
+   ML-DSA-87 len 253 | True  True  | True  True  | True  True 
+   ML-DSA-87 len 254 | True  True  | True  True  | True  True 
+   ML-DSA-87 len 255 | True  True  | True  True  | True  True 
+   ML-DSA-87 legacy OQS_SIG_sign: OSSL no-ctx ok True, liboqs ctx len0 ok True, ctx=00 rejected True
+   P cells 18/18
+
+C  len 256 (ML-DSA-44)
+   liboqs sign_with_ctx_str(256) refused: True (rc -1)
+   liboqs verify_with_ctx_str(256) over a valid 255-ctx sig refused: True
+   raw interfaces sign a wrapped M' (len byte 0x00 + 256 ctx): liboqs internal True, OpenSSL path 1 True, bytes equal True
+   -> neither raw interface parses M'; on those paths the 255 limit is the builder's (ours raises)
+
+RESULT: PASS - liboqs (pq-crystals ref) reproduces NIST HashML-DSA bytes and OpenSSL's on the same key; pure ctx cells agree both directions
+summary {"A": {"det": [45, 45], "nondet": [45, 45], "flip_rejected": [90, 90], "len255": 6}, "B": [15, 15], "P": [18, 18], "fails": 0, "mutant": null}
