@@ -22,6 +22,8 @@ FALSIFIER: the ladder is wrong if a release you build disagrees with the row pri
 ABI NOTE: liboqs 0.16's mldsa-native pre-hash sign takes an extra size_t *siglen and its verify takes (sig, siglen);
   0.17 dropped both. Calling 0.16 with the 0.17 signature returns failure on every cell, which looks like a
   disagreement and is not one. hashmldsa_xlib.py picks the ABI from OQS_version.
+  For each 0.16 row the ladder also runs MUTANT=abi (the 0.17 shape forced on 0.16) and requires it to fail, so the
+  0/45 mismatch is a labelled control in the transcript, not a remembered anecdote.
 """
 import ctypes, os, subprocess, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -71,5 +73,17 @@ for r in rows:
             n["same_key_bytes"][1], n["same_key_bytes"][0], n["ctx256_refused"]),
         s["fails"]))
     bad += p.returncode != 0
+    if r["version"].startswith("0.16.") and n:
+        # labelled ABI-mismatch control: the same 0.16 build called with the 0.17 pre-hash signature must fail N
+        env2 = dict(env); env2["MUTANT"] = "abi"
+        q = subprocess.run([sys.executable, XLIB], env=env2, capture_output=True, text=True)
+        sq = [l for l in q.stdout.splitlines() if l.startswith("summary")]
+        m = json.loads(sq[-1][len("summary "):]).get("N") if sq else None
+        expect = q.returncode == 1 and m is not None and m["nist_det_bytes"][1] == 0 and m["same_key_bytes"][1] == 0
+        print("%-8s ABI-mismatch control (MUTANT=abi, 0.17 call shape on 0.16): exit %d, N nist det %s same-key %s -> %s" % (
+            r["version"], q.returncode, "%d/%d" % (m["nist_det_bytes"][1], m["nist_det_bytes"][0]) if m else "?",
+            "%d/%d" % (m["same_key_bytes"][1], m["same_key_bytes"][0]) if m else "?",
+            "fails as expected (a wrong ABI reads as disagreement)" if expect else "UNEXPECTED: the control did not fail"))
+        bad += not expect
 print("\nRESULT:", "PASS" if bad == 0 else "FALSIFIED (%d runs failed)" % bad)
 sys.exit(0 if bad == 0 else 1)

@@ -35,6 +35,8 @@ FALSIFIER: any cell above disagreeing -> FALSIFIED, exit 1.
   MUTANT=len2   our builder writes a 2-byte length: A det/non-det and P oracle cells must fail.
   MUTANT=legacy liboqs pure signer goes through OQS_SIG_sign (NULL ctx) while verifiers use the ctx: P cells at
                 len > 0 must fail - the misattribution c177735 warns about (reads like a key fault).
+  MUTANT=abi    (LIBOQS2 = a 0.16 build only) call 0.16 pre-hash with the 0.17 signature (no size_t *siglen, verify
+                without siglen): N cells must fail. A wrong ABI looks like a disagreement; this row keeps it labelled.
   X  optional (LIBOQS2=/path/liboqs.so >= 0.17): the PUBLIC External-mu API (ML-DSA-xx-extmu, mldsa-native, a third
      code base): NIST preHash signatures accepted via mu; same-key cross-verification with OpenSSL path 1 and the
      pq-crystals verifier; 63/65-byte mu refused. extmu signing is hedged, so X checks acceptance, not bytes.
@@ -280,6 +282,7 @@ if os.path.exists(P2):
             f1 = getattr(L2, "PQCP_MLDSA_NATIVE_MLDSA%s_C_signature_pre_hash_internal" % ps); f2 = getattr(L2, "PQCP_MLDSA_NATIVE_MLDSA%s_C_verify_pre_hash_internal" % ps)
         except AttributeError: continue
         N016 = _nver.startswith("0.16.")  # 0.16 ABI: sign writes size_t *siglen after sig; verify takes (sig, siglen)
+        if MUT == "abi" and N016: N016 = False  # labelled ABI-mismatch control: call 0.16 with the 0.17 shape; N must fail
         if N016:
             f1.argtypes = [u8p, ctypes.POINTER(sz), u8p, sz, u8p, sz, u8p, u8p, ctypes.c_int]; f2.argtypes = [u8p, sz, u8p, sz, u8p, sz, u8p, ctypes.c_int]
         else:
