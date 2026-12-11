@@ -1,0 +1,14 @@
+liboqs ladder: exported HashML-DSA routes (counts out of 12 symbols, extmu out of 3 names)
+version  pqcrystals_*_internal  mldsa-native pre_hash  ML-DSA-extmu public
+0.14.0               12/12                    0/12              0/3
+0.15.0               12/12                    0/12              0/3
+0.16.0                0/12                   12/12              0/3
+0.17.0                0/12                   12/12              3/3
+
+runs of hashmldsa_xlib.py
+0.14.0   LIBOQS=this (pq-crystals route): exit 0, A det 45/45, A non-det 45/45, B 15/15, P 18/18, X n/a, N n/a, fails 0
+0.15.0   LIBOQS=this (pq-crystals route): exit 0, A det 45/45, A non-det 45/45, B 15/15, P 18/18, X n/a, N n/a, fails 0
+0.16.0   LIBOQS2=this (mldsa-native route), LIBOQS=0.14.0: exit 0, A det 45/45, A non-det 45/45, B 15/15, P 18/18, X n/a, N nist det 45/45 non-det 45/45 same-key 15/15 256-refused True, fails 0
+0.17.0   LIBOQS2=this (mldsa-native route), LIBOQS=0.14.0: exit 0, A det 45/45, A non-det 45/45, B 15/15, P 18/18, X nist 45/45 same-key 15/15, N nist det 45/45 non-det 45/45 same-key 15/15 256-refused True, fails 0
+
+RESULT: PASS

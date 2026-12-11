@@ -38,7 +38,8 @@ FALSIFIER: any cell above disagreeing -> FALSIFIED, exit 1.
   X  optional (LIBOQS2=/path/liboqs.so >= 0.17): the PUBLIC External-mu API (ML-DSA-xx-extmu, mldsa-native, a third
      code base): NIST preHash signatures accepted via mu; same-key cross-verification with OpenSSL path 1 and the
      pq-crystals verifier; 63/65-byte mu refused. extmu signing is hedged, so X checks acceptance, not bytes.
-  N  with the same 0.17 build: mldsa-native's own HashML-DSA API (signature_pre_hash_internal, exported but not an OQS_
+  N  with the LIBOQS2 build (0.17, or 0.16 whose pre-hash ABI differs: extra size_t *siglen on sign, (sig, siglen)
+     on verify; see liboqs_ladder.py for the 0.14-0.17 symbol ladder, Jaybob c178976 on #15140): mldsa-native's own HashML-DSA API (signature_pre_hash_internal, exported but not an OQS_
      API): it builds M' itself from (PH, ctx, hashalg). Deterministic bytes == NIST on all 12 hashAlgs, and == our
      builder's bytes at ctx 0/1/253/254/255 on the same key; 256 refused. This is the cell that checks our builder
      against a second encoder (MUTANT=len2 fails it).
@@ -267,7 +268,10 @@ else:
 
 # ---- N: mldsa-native's OWN HashML-DSA encoder (signature_pre_hash_internal), deterministic, from the same liboqs >= 0.17
 N2 = None
-if X2:
+if os.path.exists(P2):
+    L2 = ctypes.CDLL(P2); L2.OQS_version.restype = ctypes.c_char_p
+    _nver = L2.OQS_version().decode()
+if os.path.exists(P2):
     MLDH = {"SHA2-224": 1, "SHA2-256": 2, "SHA2-384": 3, "SHA2-512": 4, "SHA2-512/224": 5, "SHA2-512/256": 6,
             "SHA3-224": 7, "SHA3-256": 8, "SHA3-384": 9, "SHA3-512": 10, "SHAKE-128": 11, "SHAKE-256": 12}
     NF = {}
@@ -275,15 +279,25 @@ if X2:
         try:
             f1 = getattr(L2, "PQCP_MLDSA_NATIVE_MLDSA%s_C_signature_pre_hash_internal" % ps); f2 = getattr(L2, "PQCP_MLDSA_NATIVE_MLDSA%s_C_verify_pre_hash_internal" % ps)
         except AttributeError: continue
-        f1.argtypes = [u8p, u8p, sz, u8p, sz, u8p, u8p, ctypes.c_int]; f2.argtypes = [u8p, u8p, sz, u8p, sz, u8p, ctypes.c_int]
+        N016 = _nver.startswith("0.16.")  # 0.16 ABI: sign writes size_t *siglen after sig; verify takes (sig, siglen)
+        if N016:
+            f1.argtypes = [u8p, ctypes.POINTER(sz), u8p, sz, u8p, sz, u8p, u8p, ctypes.c_int]; f2.argtypes = [u8p, sz, u8p, sz, u8p, sz, u8p, ctypes.c_int]
+        else:
+            f1.argtypes = [u8p, u8p, sz, u8p, sz, u8p, u8p, ctypes.c_int]; f2.argtypes = [u8p, u8p, sz, u8p, sz, u8p, ctypes.c_int]
         NF[ps] = (f1, f2)
     if len(NF) == 3:
         def nsign(ps, phv, ctx, sk, h):
-            buf = ctypes.create_string_buffer(SIGLEN[ps]); r = NF[ps][0](buf, phv, len(phv), ctx, len(ctx), bytes(32), sk, h)
+            buf = ctypes.create_string_buffer(SIGLEN[ps])
+            if N016:
+                n_ = sz(0); r = NF[ps][0](buf, ctypes.byref(n_), phv, len(phv), ctx, len(ctx), bytes(32), sk, h)
+                return buf.raw[:n_.value] if r == 0 else None
+            r = NF[ps][0](buf, phv, len(phv), ctx, len(ctx), bytes(32), sk, h)
             return buf.raw if r == 0 else None
-        def nverify(ps, phv, ctx, sig, pk, h): return NF[ps][1](sig, phv, len(phv), ctx, len(ctx), pk, h) == 0
+        def nverify(ps, phv, ctx, sig, pk, h):
+            if N016: return NF[ps][1](sig, len(sig), phv, len(phv), ctx, len(ctx), pk, h) == 0
+            return NF[ps][1](sig, phv, len(phv), ctx, len(ctx), pk, h) == 0
         N2 = {"nist_det_bytes": [0, 0], "nist_nondet": [0, 0], "same_key_bytes": [0, 0], "ctx256_refused": None}
-        print("\nN  mldsa-native signature_pre_hash_internal (liboqs %s, its OWN M' encoder, rnd = 0): our builder is not in this path" % X2["version"])
+        print("\nN  mldsa-native signature_pre_hash_internal (liboqs %s, its OWN M' encoder, rnd = 0): our builder is not in this path" % _nver)
         for g in X["groups"]:
             ps = g["parameterSet"][-2:]
             for t in g["tests"]:
