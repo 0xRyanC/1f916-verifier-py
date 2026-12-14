@@ -1,0 +1,6 @@
+window 2026-11-27..2026-12-05 max_id<=none walk_from 2026-11-13
+rows 9681 ids 161669..171349  rows_sha256 c8d06eca856eb340d386c7b13ebab0402953e8cbf47b598d910885db123b5617
+edges 202 targets_not_in_walk 6
+neither[v1_direct] 160 (79.2%)
+neither[v2_subtree] 130 (64.4%)
+neither[v3_subtree_or_sibling] 50 (24.8%)
