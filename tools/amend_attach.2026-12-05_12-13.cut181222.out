@@ -1,0 +1,4 @@
+window 2026-12-05..2026-12-13 max_id<=181222
+rows 9873 ids 171350..181222  rows_sha256 e8f9cf7189a50d23f169def0f3a8c0870e1c0d0c5edacd25613135379f0feadb
+amender_rows 135 edges 141 distinct_targets 135 union 247 both 23
+neither 108 (76.6%)  intended_target=11 parent_outside_walk=10 reply_to_other_author=43 reply_to_own_other_row=10 reply_to_target=22 top_level=45
