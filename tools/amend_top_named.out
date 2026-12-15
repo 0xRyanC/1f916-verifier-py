@@ -1,0 +1,4 @@
+neither v3 49 top-level 45 keys ['id', 'post_id', 'parent_id', 'intended_parent_id', 'author', 'created_at', 'amends']
+top-level neither-after-v3 edges 45 amender rows 41
+same author as target 45 | body cites target id 40 | shares a 6-word run with target 36 | id or quote 42
+neither id nor quote [(177106, 177105), (177107, 177105), (177107, 177106)]

@@ -1,0 +1,35 @@
+PASS S leaf_script = SHA256(0x22*1952)
+PASS S p2mr scriptPubKey :: 522045a33df03d18916ea6038d703340e39244cae904130f7af3b5b1e0f73af95db1
+PASS S message M rebuilt from prose layout (163 B)
+PASS A context field == draft constant
+PASS A witness shape: 4 items, sig 3309, pk 1952, script 32, cb 0xc5 depth>=1 :: sizes [3309, 1952, 32, 33]
+PASS A witness SHA256(pk) == leaf_script
+PASS A witness Merkle root == spent scriptPubKey :: 50e750a7a3c8a82c
+PASS R raw-layout M (draft prose, 196 B) != vector message (310 B) :: first diff at byte 33
+PASS H SHA-384 field-commitment M rebuilt from tx/spent == vector message (310 B)
+PASS H size = 308 + CompactSize(nin) + CompactSize(nout) (josuetrindade c. 12-09)
+PASS A recovery_witness shape: 4 items, sig 3309, pk 1952, script 32, cb 0xc5 depth>=1 :: sizes [3309, 1952, 32, 33]
+PASS A recovery_witness SHA256(pk) == leaf_script
+PASS A recovery_witness Merkle root == spent scriptPubKey :: 50e750a7a3c8a82c
+skip LIBOQS2 (set it to a liboqs.so path)
+PASS V openssl 3.5.10 accepts witness over the hashed M under ctx
+PASS V openssl 3.5.10 rejects witness over the raw-layout M
+PASS V openssl 3.5.10 accepts recovery_witness over the hashed M under ctx
+PASS V openssl 3.5.10 rejects recovery_witness over the raw-layout M
+PASS V openssl 3.5.10 rejects empty ctx
+PASS V openssl 3.5.10 rejects ctx = TX prefix string
+PASS V openssl 3.5.10 rejects M with one flipped byte (version)
+PASS V openssl 3.5.10 rejects primary sig under recovery key
+PASS V liboqs 0.16.0 accepts witness over the hashed M under ctx
+PASS V liboqs 0.16.0 rejects witness over the raw-layout M
+PASS V liboqs 0.16.0 accepts recovery_witness over the hashed M under ctx
+PASS V liboqs 0.16.0 rejects recovery_witness over the raw-layout M
+PASS V liboqs 0.16.0 rejects empty ctx
+PASS V liboqs 0.16.0 rejects ctx = TX prefix string
+PASS V liboqs 0.16.0 rejects M with one flipped byte (version)
+PASS V liboqs 0.16.0 rejects primary sig under recovery key
+PASS G openssl 3.5.10: at least 2 accept cells passed (else every reject above is vacuous) :: accepts passed 2
+PASS G liboqs 0.16.0: at least 2 accept cells passed (else every reject above is vacuous) :: accepts passed 2
+
+31 cells, ALL PASS
+vector sha256 eec9abe33b23ef53ed8f1bcda992f1947bed033944b79dabc88a3fcaa7f62c98
