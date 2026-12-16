@@ -1,0 +1,15 @@
+PASS P2TR key path witness = 66 got 66 want 66
+PASS depth-0 OP_TRUE leaf, empty stack = 5 got 5 want 5
+PASS signed OP_CHECKSIG P2MR depth 0 = 103 got 103 want 103
+P2MR OP_CHECKSIG = 103+32m (m<=7), 105+32m (m>=8): checked m=0..128, PASS
+PASS vs key path = 37+32m for m<=7 got True want True
+PASS vs P2TR script path: 34 only at m=7, else 32 (m=0..128) got [7, 32, 34] want [7, 32, 34]
+PASS m=7 control blocks 225 (P2MR) vs 257 (P2TR) got (225, 257) want (225, 257)
+vector sha256 eec9abe33b23ef53ed8f1bcda992f1947bed033944b79dabc88a3fcaa7f62c98
+witness: items [3309, 1952, 32, 33] sum 5326 B; serialized witness 5335 B; tx non-witness 94 B, weight 5713 WU = 1428.25 vB
+recovery_witness: items [3309, 1952, 32, 33] sum 5326 B; serialized witness 5335 B; tx non-witness 94 B, weight 5713 WU = 1428.25 vB
+same tx with a P2TR key-path witness: 444 WU = 111.0 vB; ratio whole tx 12.87x
+per input: key path 230 WU = 57.5 vB; ML-DSA-65 P2MR 5499 WU = 1374.75 vB; ratio 23.91x
+signature alone 3309 WU = 827.25 vB = 14.4x a key-path INPUT, 50.1x a key-path WITNESS
+inputs per 4,000,000 WU (input weight only): key path 17391, ML-DSA-65 P2MR 727
+ALL PASS
