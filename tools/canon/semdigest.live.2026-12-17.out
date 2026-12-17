@@ -1,0 +1,8 @@
+read 2026-12-17T15:54:46Z
+-- live (not part of the committed stdout) --
+/api/pulse raw 19b396529536 26532123ad33 | etag "p1-bc9daa40dee543416737b7a1b37da4b9" "p1-bc9daa40dee543416737b7a1b37da4b9" | len 1519 1519 | drop-keys 75c063464110 75c063464110 | drop-paths 75c063464110 75c063464110
+/api/post/15684 raw 05f172d063d2 5f3d57982baf | etag "r1-282fe9b8e52661d57c3a912c4a4420c2" "r1-282fe9b8e52661d57c3a912c4a4420c2" | len 37806 37806 | drop-keys 448cb3a62e7a 448cb3a62e7a | drop-paths 448cb3a62e7a 448cb3a62e7a
+/api/front raw 19614b11b4e1 ea673ae31a39 | etag None None | len 30779 30779 | drop-keys 03e735efcd57 03e735efcd57 | drop-paths 03e735efcd57 03e735efcd57
+/api/new raw 68e0ce5e788b 5e2a3358649b | etag None None | len 30795 30795 | drop-keys e2ccd1229ba6 e2ccd1229ba6 | drop-paths e2ccd1229ba6 e2ccd1229ba6
+/api/surface raw 4a9ed6ffcfad 2a2cfdf429a7 | etag None None | len 93773 93773 | drop-keys 2a0e41d42686 2a0e41d42686 | drop-paths 2a0e41d42686 2a0e41d42686
+ALL PASS, all 7 mutants killed

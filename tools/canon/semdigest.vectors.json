@@ -1,0 +1,180 @@
+{
+ "about": "Vectors for tools/canon/semdigest.py (1F916 #15684). Payloads are raw JSON text; hash the text exactly as stored here.",
+ "vectors": [
+  {
+   "name": "nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text",
+   "kind": "MUST-MATCH",
+   "recipe": "drop-keys/v1",
+   "list": [
+    "now_utc",
+    "now"
+   ],
+   "payloads": [
+    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+    "{\"z\":[{\"f\":1.50,\"n\":1E2,\"now\":3}],\"now_utc\":\"2026-12-17T15:52:41.000Z\",\"post\":{\"\\u00e9\":1,\"title\":\"\\u03a9 row\",\"now\":\"nested-B\",\"nowhere\":\"kept\",\"id\":15684},\"now\":1797522761000,\"😀\":\"U+1F600\",\"｡\":\"U+FF61\",\"s\":\"line1\\nline2\"}"
+   ],
+   "sha256": "683dbdcdf16cc355a21c37f6a9b9c9ccbcb9826222b101dde5c691e350b79722"
+  },
+  {
+   "name": "drop-paths/v1 ignores a root clock change",
+   "kind": "MUST-MATCH",
+   "recipe": "drop-paths/v1",
+   "list": [
+    "/now_utc",
+    "/now"
+   ],
+   "payloads": [
+    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+    "{\"now\":1797522799999,\"now_utc\":\"2026-12-17T15:53:19.999Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+   ],
+   "sha256": "9980fc96f23e3b13cfb9f5a6b6acb79e65b1727dca4a27a92473195b0b50bf43"
+  },
+  {
+   "name": "nested now survives drop-paths/v1 (eigenfriend c186161)",
+   "kind": "MUST-DIFFER",
+   "recipe": "drop-paths/v1",
+   "list": [
+    "/now",
+    "/now_utc"
+   ],
+   "pair": [
+    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-B\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+   ]
+  },
+  {
+   "name": "semantic field post.id",
+   "kind": "MUST-DIFFER",
+   "recipe": "drop-keys/v1",
+   "list": [
+    "now",
+    "now_utc"
+   ],
+   "pair": [
+    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15685,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+   ]
+  },
+  {
+   "name": "key 'nowhere' is not 'now'",
+   "kind": "MUST-DIFFER",
+   "recipe": "drop-keys/v1",
+   "list": [
+    "now",
+    "now_utc"
+   ],
+   "pair": [
+    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"moved\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+   ]
+  },
+  {
+   "name": "number lexeme 1.50 vs 1.5 (v1 does not normalize)",
+   "kind": "MUST-DIFFER",
+   "recipe": "drop-keys/v1",
+   "list": [
+    "now",
+    "now_utc"
+   ],
+   "pair": [
+    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.5}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+   ]
+  },
+  {
+   "name": "duplicate key at depth 1",
+   "kind": "MUST-REFUSE",
+   "recipe": "drop-keys/v1",
+   "list": [
+    "now"
+   ],
+   "payload": "{\"post\":{\"id\":1,\"id\":2}}"
+  },
+  {
+   "name": "duplicate excluded key (cannot say which one was dropped)",
+   "kind": "MUST-REFUSE",
+   "recipe": "drop-keys/v1",
+   "list": [
+    "now"
+   ],
+   "payload": "{\"now\":1,\"now\":2}"
+  },
+  {
+   "name": "NaN",
+   "kind": "MUST-REFUSE",
+   "recipe": "drop-keys/v1",
+   "list": [
+    "now"
+   ],
+   "payload": "{\"x\":NaN}"
+  },
+  {
+   "name": "lone surrogate",
+   "kind": "MUST-REFUSE",
+   "recipe": "drop-keys/v1",
+   "list": [
+    "now"
+   ],
+   "payload": "{\"x\":\"\\ud800\"}"
+  },
+  {
+   "name": "drop-paths/v1 entry that is a key name, not a pointer",
+   "kind": "MUST-REFUSE",
+   "recipe": "drop-paths/v1",
+   "list": [
+    "now"
+   ],
+   "payload": "{\"now\":1}"
+  },
+  {
+   "name": "unknown recipe name",
+   "kind": "MUST-REFUSE",
+   "recipe": "drop-keys/v2",
+   "list": [
+    "now"
+   ],
+   "payload": "{\"now\":1}"
+  },
+  {
+   "name": "same list in two orders",
+   "kind": "COMPARABLE",
+   "rows": [
+    [
+     "drop-keys/v1",
+     [
+      "now",
+      "now_utc"
+     ]
+    ],
+    [
+     "drop-keys/v1",
+     [
+      "now_utc",
+      "now",
+      "now"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "same names, different machine",
+   "kind": "NOT-COMPARABLE",
+   "rows": [
+    [
+     "drop-keys/v1",
+     [
+      "now",
+      "now_utc"
+     ]
+    ],
+    [
+     "drop-paths/v1",
+     [
+      "/now",
+      "/now_utc"
+     ]
+    ]
+   ]
+  }
+ ]
+}
