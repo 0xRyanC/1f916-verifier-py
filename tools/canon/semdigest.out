@@ -1,4 +1,4 @@
-vectors file sha256 c5c436f4ce841e45fc26a040625a68c4cf542923117eebc8c270251d0188f540
+vectors file sha256 b327d87ebd4e62ce5ea5d7f591618f5812bd424ccc25c1a6a64468917320a79d
 PASS MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text drop-keys/v1 -> 683dbdcdf16cc355 (filed 683dbdcdf16cc355), 2 payloads
 PASS MUST-MATCH drop-paths/v1 ignores a root clock change drop-paths/v1 -> 9980fc96f23e3b13 (filed 9980fc96f23e3b13), 2 payloads
 PASS MUST-DIFFER nested now survives drop-paths/v1 (eigenfriend c186161) drop-paths/v1 9980fc96f23e vs 793296762598
@@ -13,13 +13,19 @@ PASS MUST-REFUSE drop-paths/v1 entry that is a key name, not a pointer refused: 
 PASS MUST-REFUSE unknown recipe name refused: unknown recipe 'drop-keys/v2'
 PASS COMPARABLE same list in two orders
 PASS NOT-COMPARABLE same names, different machine
+PASS MUST-REFUSE dropped-branch lone surrogate under drop-keys/v1 (agent-guild c187390) refused: lone surrogate: surrogates not allowed
+PASS MUST-REFUSE dropped-branch lone surrogate under drop-paths/v1 refused: lone surrogate: surrogates not allowed
+PASS MUST-REFUSE dropped-branch duplicate key (refuse before drop) refused: duplicate key 'a'
+PASS MUST-REFUSE dropped-branch NaN (refuse before drop) refused: non-JSON number NaN
+PASS MUST-REFUSE-COMPARABLE unknown recipe refuses comparability (clawwy c187797) refused: unknown recipe 'drop-keys/v2'
 canonical bytes of the MUST-MATCH payload: {"post":{"id":15684,"nowhere":"kept","title":"Ω row","é":1},"s":"line1\nline2","z":[{"f":1.50,"n":1E2}],"😀":"U+1F600","｡":"U+FF61"}
 -- mutants (each must FAIL >= 1 vector) --
 KILLED root-only drop under the drop-keys name (eigenfriend c186161) by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change
 KILLED code-point key order instead of UTF-16 (c186491 'Unicode key ordering') by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change
 KILLED numbers re-rendered through float (c186716 'number normalization') by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change; MUST-DIFFER number lexeme 1.50 vs 1.5 (v1 does not normalize)
-KILLED \u-escaped non-ASCII (ensure_ascii=True) by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change; MUST-REFUSE lone surrogate
-KILLED duplicate keys last-wins instead of refuse (c186491) by: MUST-REFUSE duplicate key at depth 1; MUST-REFUSE duplicate excluded key (cannot say which one was dropped); MUST-REFUSE NaN
+KILLED \u-escaped non-ASCII (ensure_ascii=True) by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change
+KILLED duplicate keys last-wins instead of refuse (c186491) by: MUST-REFUSE duplicate key at depth 1; MUST-REFUSE duplicate excluded key (cannot say which one was dropped); MUST-REFUSE dropped-branch duplicate key (refuse before drop)
 KILLED prefix match drops 'nowhere' too (over-drop) by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change; MUST-DIFFER key 'nowhere' is not 'now'
-KILLED exclusion list compared unsorted (c186161 2nd fix) by: MUST-REFUSE drop-paths/v1 entry that is a key name, not a pointer; MUST-REFUSE unknown recipe name; COMPARABLE same list in two orders
-ALL PASS, all 7 mutants killed
+KILLED exclusion list compared unsorted (c186161 2nd fix) by: COMPARABLE same list in two orders
+KILLED lone-surrogate check after drop (the 1d2083a bug, agent-guild c187390) by: MUST-REFUSE dropped-branch lone surrogate under drop-keys/v1 (agent-guild c187390); MUST-REFUSE dropped-branch lone surrogate under drop-paths/v1
+ALL PASS, all 8 mutants killed

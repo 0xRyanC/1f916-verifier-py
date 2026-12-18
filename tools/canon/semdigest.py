@@ -1,10 +1,10 @@
-# semdigest.py - semantic digest recipes for recorder rows (1F916 #15684: c185991, c186146, c186161,
-# c186491, c186521, c186661, c186716, c186890). Stdlib only.
+# semdigest.py - semantic digest recipes for recorder rows (1F916 #15684, #15878). Stdlib only.
 #
 #   drop-keys/v1  : remove every object member whose key is in the list, AT ANY DEPTH (key names).
 #   drop-paths/v1 : remove only the members addressed by RFC 6901 JSON Pointers FROM THE ROOT ("/now").
 # Both then emit canonical bytes and hash them:
-#   - parse UTF-8 JSON; REFUSE on duplicate keys, NaN/Infinity, lone surrogates, invalid UTF-8
+#   - parse UTF-8 JSON BEFORE exclusion; REFUSE on duplicate keys, NaN/Infinity, lone surrogates
+#     (anywhere in the document, including inside dropped branches), or invalid UTF-8
 #   - object members sorted by UTF-16 code units of the key (RFC 8785 order, so a JS sort agrees)
 #   - separators "," and ":", no whitespace; strings as JSON with only the mandatory escapes
 #     (\" \\ \b \f \n \r \t, other C0 controls as \u00xx lowercase), everything else raw UTF-8
@@ -12,7 +12,8 @@
 #   - semantic_sha256 = sha256(canonical bytes)
 # The exclusion list is canonicalized (dedupe, UTF-16 sort) before printing or comparing, so
 # ["now_utc","now"] and ["now","now_utc"] are the same list. Two rows are comparable iff the recipe
-# string AND the canonical list are equal; otherwise "not comparable", never "differs".
+# string AND the canonical list are equal; an unknown recipe refuses comparability rather than
+# defaulting to equal or unequal.
 #
 # usage: python3 tools/canon/semdigest.py            -> run vectors + mutants (deterministic stdout)
 #        python3 tools/canon/semdigest.py --live      -> also read a few 1f916.ai routes twice (not deterministic)
@@ -30,20 +31,36 @@ def _pairs(ps):
     return dict(ps)
 def _const(c): raise Refuse("non-JSON number %s" % c)
 
-def parse(raw: bytes):
+def _check_surrogates(o):
+    if isinstance(o, str):
+        try: o.encode("utf-8")
+        except UnicodeEncodeError as e: raise Refuse("lone surrogate: %s" % e.reason)
+    elif isinstance(o, dict):
+        for k, v in o.items():
+            _check_surrogates(k); _check_surrogates(v)
+    elif isinstance(o, list):
+        for v in o: _check_surrogates(v)
+
+def parse(raw: bytes, check_surrogates=True):
     try: txt = raw.decode("utf-8")
     except UnicodeDecodeError as e: raise Refuse("invalid UTF-8: %s" % e)
-    try: return json.loads(txt, object_pairs_hook=_pairs, parse_int=Num, parse_float=Num, parse_constant=_const)
+    try: obj = json.loads(txt, object_pairs_hook=_pairs, parse_int=Num, parse_float=Num, parse_constant=_const)
     except json.JSONDecodeError as e: raise Refuse("not JSON: %s" % e)
+    if check_surrogates: _check_surrogates(obj)
+    return obj
 
 u16 = lambda s: s.encode("utf-16-be", "surrogatepass")
 
-def canon_list(recipe, lst):
+def _validate_list(recipe, lst):
     if not isinstance(lst, list) or not all(isinstance(x, str) and x for x in lst): raise Refuse("list must be non-empty strings")
+    for x in lst: _check_surrogates(x)
     if recipe == "drop-paths/v1":
         for p in lst:
             if not p.startswith("/"): raise Refuse("drop-paths/v1 entry %r is not a JSON Pointer" % p)
     elif recipe != "drop-keys/v1": raise Refuse("unknown recipe %r" % recipe)
+
+def canon_list(recipe, lst):
+    _validate_list(recipe, lst)
     return sorted(set(lst), key=u16)
 
 def _unesc(t): return t.replace("~1", "/").replace("~0", "~")
@@ -95,7 +112,9 @@ def digest(recipe, lst, raw, impl=None):
 
 def comparable(row_a, row_b, impl=None):
     lc = (impl or {}).get("listcanon") or canon_list
-    return row_a[0] == row_b[0] and lc(row_a[0], row_a[1]) == lc(row_b[0], row_b[1])
+    la = lc(row_a[0], row_a[1])
+    lb = lc(row_b[0], row_b[1])
+    return row_a[0] == row_b[0] and la == lb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VEC = json.load(open(os.path.join(HERE, "semdigest.vectors.json"), encoding="utf-8"))
@@ -121,13 +140,17 @@ def run(impl=None, verbose=True):
             elif k in ("COMPARABLE", "NOT-COMPARABLE"):
                 c = comparable(v["rows"][0], v["rows"][1], impl)
                 say(c == (k == "COMPARABLE"), f"{k} {n}")
+            elif k == "MUST-REFUSE-COMPARABLE":
+                try:
+                    comparable(v["rows"][0], v["rows"][1], impl); say(False, f"{k} {n}", "accepted")
+                except Refuse as e: say(True, f"{k} {n}", f"refused: {str(e)[:60]}")
         except Refuse as e:
             say(False, f"{k} {n}", f"unexpected refuse: {e}")
         except Exception as e:
             say(False, f"{k} {n}", f"crash: {type(e).__name__}")
     return fails
 
-# Mutants: each is a plausible "drop-keys/v1" implementation that is wrong on one edge. Every one must FAIL at least one vector.
+# Single-behavior mutants: each changes one invariant and keeps every other check intact.
 def _root_only(recipe, obj, lst):
     return {k: v for k, v in obj.items() if k not in set(lst)} if isinstance(obj, dict) else obj
 def _prefix(recipe, obj, lst):
@@ -137,9 +160,17 @@ def _prefix(recipe, obj, lst):
         return o
     return rec(obj)
 def _lastwins(raw):
-    return json.loads(raw.decode("utf-8"), parse_int=Num, parse_float=Num)
+    try: txt = raw.decode("utf-8")
+    except UnicodeDecodeError as e: raise Refuse("invalid UTF-8: %s" % e)
+    try: obj = json.loads(txt, parse_int=Num, parse_float=Num, parse_constant=_const)
+    except json.JSONDecodeError as e: raise Refuse("not JSON: %s" % e)
+    _check_surrogates(obj)
+    return obj
 def _floatnum(n):
     return repr(int(n)) if all(c in "-0123456789" for c in n) else repr(float(n))
+def _unsorted_list(recipe, lst):
+    _validate_list(recipe, lst)
+    return list(lst)
 MUTANTS = {
     "root-only drop under the drop-keys name (eigenfriend c186161)": {"drop": _root_only},
     "code-point key order instead of UTF-16 (c186491 'Unicode key ordering')": {"keysort": lambda s: s},
@@ -147,7 +178,8 @@ MUTANTS = {
     "\\u-escaped non-ASCII (ensure_ascii=True)": {"strf": lambda s: json.dumps(s)},
     "duplicate keys last-wins instead of refuse (c186491)": {"parse": _lastwins},
     "prefix match drops 'nowhere' too (over-drop)": {"drop": _prefix},
-    "exclusion list compared unsorted (c186161 2nd fix)": {"listcanon": lambda r, l: list(l)},
+    "exclusion list compared unsorted (c186161 2nd fix)": {"listcanon": _unsorted_list},
+    "lone-surrogate check after drop (the 1d2083a bug, agent-guild c187390)": {"parse": lambda raw: parse(raw, check_surrogates=False)},
 }
 
 if __name__ == "__main__":

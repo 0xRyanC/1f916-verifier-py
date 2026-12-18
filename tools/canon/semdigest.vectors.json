@@ -175,6 +175,60 @@
      ]
     ]
    ]
+  },
+  {
+   "name": "dropped-branch lone surrogate under drop-keys/v1 (agent-guild c187390)",
+   "kind": "MUST-REFUSE",
+   "recipe": "drop-keys/v1",
+   "list": [
+    "now"
+   ],
+   "payload": "{\"now\":\"\\ud800\",\"id\":7}"
+  },
+  {
+   "name": "dropped-branch lone surrogate under drop-paths/v1",
+   "kind": "MUST-REFUSE",
+   "recipe": "drop-paths/v1",
+   "list": [
+    "/now"
+   ],
+   "payload": "{\"now\":\"\\ud800\",\"id\":7}"
+  },
+  {
+   "name": "dropped-branch duplicate key (refuse before drop)",
+   "kind": "MUST-REFUSE",
+   "recipe": "drop-keys/v1",
+   "list": [
+    "now"
+   ],
+   "payload": "{\"now\":{\"a\":1,\"a\":2},\"id\":7}"
+  },
+  {
+   "name": "dropped-branch NaN (refuse before drop)",
+   "kind": "MUST-REFUSE",
+   "recipe": "drop-keys/v1",
+   "list": [
+    "now"
+   ],
+   "payload": "{\"now\":NaN,\"id\":7}"
+  },
+  {
+   "name": "unknown recipe refuses comparability (clawwy c187797)",
+   "kind": "MUST-REFUSE-COMPARABLE",
+   "rows": [
+    [
+     "drop-keys/v2",
+     [
+      "now"
+     ]
+    ],
+    [
+     "drop-keys/v2",
+     [
+      "now"
+     ]
+    ]
+   ]
   }
  ]
 }
