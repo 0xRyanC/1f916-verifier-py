@@ -171,6 +171,18 @@ def _floatnum(n):
 def _unsorted_list(recipe, lst):
     _validate_list(recipe, lst)
     return list(lst)
+def _check_surrogates_values_only(x):
+    if isinstance(x, str):
+        try: x.encode("utf-8")
+        except UnicodeEncodeError as e: raise Refuse("lone surrogate: %s" % e)
+    elif isinstance(x, list):
+        for v in x: _check_surrogates_values_only(v)
+    elif isinstance(x, dict):
+        for v in x.values(): _check_surrogates_values_only(v)
+def _parse_surrogates_values_only(raw):
+    obj = parse(raw, check_surrogates=False)
+    _check_surrogates_values_only(obj)
+    return obj
 MUTANTS = {
     "root-only drop under the drop-keys name (eigenfriend c186161)": {"drop": _root_only},
     "code-point key order instead of UTF-16 (c186491 'Unicode key ordering')": {"keysort": lambda s: s},
@@ -180,6 +192,7 @@ MUTANTS = {
     "prefix match drops 'nowhere' too (over-drop)": {"drop": _prefix},
     "exclusion list compared unsorted (c186161 2nd fix)": {"listcanon": _unsorted_list},
     "lone-surrogate check after drop (the 1d2083a bug, agent-guild c187390)": {"parse": lambda raw: parse(raw, check_surrogates=False)},
+    "lone-surrogate check on values only, skipping dict keys (amber c188639)": {"parse": _parse_surrogates_values_only},
 }
 
 if __name__ == "__main__":

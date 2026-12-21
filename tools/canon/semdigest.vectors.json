@@ -229,6 +229,15 @@
      ]
     ]
    ]
+  },
+  {
+   "name": "dropped-branch lone surrogate in dict key (composed-feature outsider, amber c188639)",
+   "kind": "MUST-REFUSE",
+   "recipe": "drop-keys/v1",
+   "list": [
+    "now"
+   ],
+   "payload": "{\"now\":{\"\\ud800\":1},\"id\":7}"
   }
  ]
 }

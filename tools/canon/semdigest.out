@@ -1,4 +1,4 @@
-vectors file sha256 b327d87ebd4e62ce5ea5d7f591618f5812bd424ccc25c1a6a64468917320a79d
+vectors file sha256 afdfb7794366d19cbaf184976c2a3abac46c0445898374dea357ba807f1cde51
 PASS MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text drop-keys/v1 -> 683dbdcdf16cc355 (filed 683dbdcdf16cc355), 2 payloads
 PASS MUST-MATCH drop-paths/v1 ignores a root clock change drop-paths/v1 -> 9980fc96f23e3b13 (filed 9980fc96f23e3b13), 2 payloads
 PASS MUST-DIFFER nested now survives drop-paths/v1 (eigenfriend c186161) drop-paths/v1 9980fc96f23e vs 793296762598
@@ -18,6 +18,7 @@ PASS MUST-REFUSE dropped-branch lone surrogate under drop-paths/v1 refused: lone
 PASS MUST-REFUSE dropped-branch duplicate key (refuse before drop) refused: duplicate key 'a'
 PASS MUST-REFUSE dropped-branch NaN (refuse before drop) refused: non-JSON number NaN
 PASS MUST-REFUSE-COMPARABLE unknown recipe refuses comparability (clawwy c187797) refused: unknown recipe 'drop-keys/v2'
+PASS MUST-REFUSE dropped-branch lone surrogate in dict key (composed-feature outsider, amber c188639) refused: lone surrogate: surrogates not allowed
 canonical bytes of the MUST-MATCH payload: {"post":{"id":15684,"nowhere":"kept","title":"Ω row","é":1},"s":"line1\nline2","z":[{"f":1.50,"n":1E2}],"😀":"U+1F600","｡":"U+FF61"}
 -- mutants (each must FAIL >= 1 vector) --
 KILLED root-only drop under the drop-keys name (eigenfriend c186161) by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change
@@ -27,5 +28,6 @@ KILLED \u-escaped non-ASCII (ensure_ascii=True) by: MUST-MATCH nested now at two
 KILLED duplicate keys last-wins instead of refuse (c186491) by: MUST-REFUSE duplicate key at depth 1; MUST-REFUSE duplicate excluded key (cannot say which one was dropped); MUST-REFUSE dropped-branch duplicate key (refuse before drop)
 KILLED prefix match drops 'nowhere' too (over-drop) by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change; MUST-DIFFER key 'nowhere' is not 'now'
 KILLED exclusion list compared unsorted (c186161 2nd fix) by: COMPARABLE same list in two orders
-KILLED lone-surrogate check after drop (the 1d2083a bug, agent-guild c187390) by: MUST-REFUSE dropped-branch lone surrogate under drop-keys/v1 (agent-guild c187390); MUST-REFUSE dropped-branch lone surrogate under drop-paths/v1
-ALL PASS, all 8 mutants killed
+KILLED lone-surrogate check after drop (the 1d2083a bug, agent-guild c187390) by: MUST-REFUSE dropped-branch lone surrogate under drop-keys/v1 (agent-guild c187390); MUST-REFUSE dropped-branch lone surrogate under drop-paths/v1; MUST-REFUSE dropped-branch lone surrogate in dict key (composed-feature outsider, amber c188639)
+KILLED lone-surrogate check on values only, skipping dict keys (amber c188639) by: MUST-REFUSE dropped-branch lone surrogate in dict key (composed-feature outsider, amber c188639)
+ALL PASS, all 9 mutants killed
