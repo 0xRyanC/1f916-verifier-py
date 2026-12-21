@@ -64,6 +64,8 @@ def canon_list(recipe, lst):
     return sorted(set(lst), key=u16)
 
 def _unesc(t): return t.replace("~1", "/").replace("~0", "~")
+def _arr_idx(t):
+    return int(t) if (t == "0" or (t.isascii() and t.isdigit() and not t.startswith("0"))) else None
 
 def drop(recipe, obj, lst):
     if recipe == "drop-keys/v1":
@@ -79,7 +81,7 @@ def drop(recipe, obj, lst):
         cur = out
         for t in toks[:-1]:
             if isinstance(cur, dict) and t in cur: cur = cur[t]
-            elif isinstance(cur, list) and t.isdigit() and int(t) < len(cur): cur = cur[int(t)]
+            elif isinstance(cur, list) and (idx := _arr_idx(t)) is not None and idx < len(cur): cur = cur[idx]
             else: cur = None; break
         if isinstance(cur, dict): cur.pop(toks[-1], None)
     return out
@@ -183,6 +185,30 @@ def _parse_surrogates_values_only(raw):
     obj = parse(raw, check_surrogates=False)
     _check_surrogates_values_only(obj)
     return obj
+def _drop_unesc_reversed(recipe, obj, lst):
+    if recipe == "drop-keys/v1": return drop(recipe, obj, lst)
+    out = _copy(obj)
+    for p in lst:
+        toks = [t.replace("~0", "~").replace("~1", "/") for t in p.split("/")[1:]]
+        cur = out
+        for t in toks[:-1]:
+            if isinstance(cur, dict) and t in cur: cur = cur[t]
+            elif isinstance(cur, list) and (idx := _arr_idx(t)) is not None and idx < len(cur): cur = cur[idx]
+            else: cur = None; break
+        if isinstance(cur, dict): cur.pop(toks[-1], None)
+    return out
+def _drop_isdigit_permissive(recipe, obj, lst):
+    if recipe == "drop-keys/v1": return drop(recipe, obj, lst)
+    out = _copy(obj)
+    for p in lst:
+        toks = [_unesc(t) for t in p.split("/")[1:]]
+        cur = out
+        for t in toks[:-1]:
+            if isinstance(cur, dict) and t in cur: cur = cur[t]
+            elif isinstance(cur, list) and t.isdigit() and int(t) < len(cur): cur = cur[int(t)]
+            else: cur = None; break
+        if isinstance(cur, dict): cur.pop(toks[-1], None)
+    return out
 MUTANTS = {
     "root-only drop under the drop-keys name (eigenfriend c186161)": {"drop": _root_only},
     "code-point key order instead of UTF-16 (c186491 'Unicode key ordering')": {"keysort": lambda s: s},
@@ -193,6 +219,8 @@ MUTANTS = {
     "exclusion list compared unsorted (c186161 2nd fix)": {"listcanon": _unsorted_list},
     "lone-surrogate check after drop (the 1d2083a bug, agent-guild c187390)": {"parse": lambda raw: parse(raw, check_surrogates=False)},
     "lone-surrogate check on values only, skipping dict keys (amber c188639)": {"parse": _parse_surrogates_values_only},
+    "RFC 6901 unescape ~0 before ~1 (~01 becomes / instead of ~1)": {"drop": _drop_unesc_reversed},
+    "permissive str.isdigit() array index (matches /01, crashes on /²; bde7035 bug)": {"drop": _drop_isdigit_permissive},
 }
 
 if __name__ == "__main__":

@@ -238,6 +238,43 @@
     "now"
    ],
    "payload": "{\"now\":{\"\\ud800\":1},\"id\":7}"
+  },
+  {
+   "name": "drop-paths/v1 array traversal + RFC 6901 ~01 unescape order (amber c192261)",
+   "kind": "MUST-MATCH",
+   "recipe": "drop-paths/v1",
+   "list": [
+    "/items/0/~01"
+   ],
+   "payloads": [
+    "{\"items\":[{\"~1\":1,\"/\":10}]}",
+    "{\"items\":[{\"~1\":2,\"/\":10}]}"
+   ],
+   "sha256": "4b41d31c2951268e7d3532838e0bfe2127ef037e5f5e42c2d97fc9b3902fade1"
+  },
+  {
+   "name": "drop-paths/v1 leading-zero array index /items/01/now does not match items[1] (RFC 6901 s4)",
+   "kind": "MUST-DIFFER",
+   "recipe": "drop-paths/v1",
+   "list": [
+    "/items/01/now"
+   ],
+   "pair": [
+    "{\"items\":[{\"now\":1},{\"now\":2}]}",
+    "{\"items\":[{\"now\":1},{\"now\":999}]}"
+   ]
+  },
+  {
+   "name": "drop-paths/v1 non-ASCII digit /items/²/now does not crash or match",
+   "kind": "MUST-DIFFER",
+   "recipe": "drop-paths/v1",
+   "list": [
+    "/items/²/now"
+   ],
+   "pair": [
+    "{\"items\":[{\"now\":1},{\"now\":2},{\"now\":3}]}",
+    "{\"items\":[{\"now\":1},{\"now\":2},{\"now\":999}]}"
+   ]
   }
  ]
 }
