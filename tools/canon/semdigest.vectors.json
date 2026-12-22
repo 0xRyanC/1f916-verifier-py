@@ -1,280 +1,340 @@
 {
- "about": "Vectors for tools/canon/semdigest.py (1F916 #15684). Payloads are raw JSON text; hash the text exactly as stored here.",
- "vectors": [
-  {
-   "name": "nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text",
-   "kind": "MUST-MATCH",
-   "recipe": "drop-keys/v1",
-   "list": [
-    "now_utc",
-    "now"
-   ],
-   "payloads": [
-    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
-    "{\"z\":[{\"f\":1.50,\"n\":1E2,\"now\":3}],\"now_utc\":\"2026-12-17T15:52:41.000Z\",\"post\":{\"\\u00e9\":1,\"title\":\"\\u03a9 row\",\"now\":\"nested-B\",\"nowhere\":\"kept\",\"id\":15684},\"now\":1797522761000,\"😀\":\"U+1F600\",\"｡\":\"U+FF61\",\"s\":\"line1\\nline2\"}"
-   ],
-   "sha256": "683dbdcdf16cc355a21c37f6a9b9c9ccbcb9826222b101dde5c691e350b79722"
-  },
-  {
-   "name": "drop-paths/v1 ignores a root clock change",
-   "kind": "MUST-MATCH",
-   "recipe": "drop-paths/v1",
-   "list": [
-    "/now_utc",
-    "/now"
-   ],
-   "payloads": [
-    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
-    "{\"now\":1797522799999,\"now_utc\":\"2026-12-17T15:53:19.999Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
-   ],
-   "sha256": "9980fc96f23e3b13cfb9f5a6b6acb79e65b1727dca4a27a92473195b0b50bf43"
-  },
-  {
-   "name": "nested now survives drop-paths/v1 (eigenfriend c186161)",
-   "kind": "MUST-DIFFER",
-   "recipe": "drop-paths/v1",
-   "list": [
-    "/now",
-    "/now_utc"
-   ],
-   "pair": [
-    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
-    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-B\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
-   ]
-  },
-  {
-   "name": "semantic field post.id",
-   "kind": "MUST-DIFFER",
-   "recipe": "drop-keys/v1",
-   "list": [
-    "now",
-    "now_utc"
-   ],
-   "pair": [
-    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
-    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15685,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
-   ]
-  },
-  {
-   "name": "key 'nowhere' is not 'now'",
-   "kind": "MUST-DIFFER",
-   "recipe": "drop-keys/v1",
-   "list": [
-    "now",
-    "now_utc"
-   ],
-   "pair": [
-    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
-    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"moved\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
-   ]
-  },
-  {
-   "name": "number lexeme 1.50 vs 1.5 (v1 does not normalize)",
-   "kind": "MUST-DIFFER",
-   "recipe": "drop-keys/v1",
-   "list": [
-    "now",
-    "now_utc"
-   ],
-   "pair": [
-    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
-    "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.5}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
-   ]
-  },
-  {
-   "name": "duplicate key at depth 1",
-   "kind": "MUST-REFUSE",
-   "recipe": "drop-keys/v1",
-   "list": [
-    "now"
-   ],
-   "payload": "{\"post\":{\"id\":1,\"id\":2}}"
-  },
-  {
-   "name": "duplicate excluded key (cannot say which one was dropped)",
-   "kind": "MUST-REFUSE",
-   "recipe": "drop-keys/v1",
-   "list": [
-    "now"
-   ],
-   "payload": "{\"now\":1,\"now\":2}"
-  },
-  {
-   "name": "NaN",
-   "kind": "MUST-REFUSE",
-   "recipe": "drop-keys/v1",
-   "list": [
-    "now"
-   ],
-   "payload": "{\"x\":NaN}"
-  },
-  {
-   "name": "lone surrogate",
-   "kind": "MUST-REFUSE",
-   "recipe": "drop-keys/v1",
-   "list": [
-    "now"
-   ],
-   "payload": "{\"x\":\"\\ud800\"}"
-  },
-  {
-   "name": "drop-paths/v1 entry that is a key name, not a pointer",
-   "kind": "MUST-REFUSE",
-   "recipe": "drop-paths/v1",
-   "list": [
-    "now"
-   ],
-   "payload": "{\"now\":1}"
-  },
-  {
-   "name": "unknown recipe name",
-   "kind": "MUST-REFUSE",
-   "recipe": "drop-keys/v2",
-   "list": [
-    "now"
-   ],
-   "payload": "{\"now\":1}"
-  },
-  {
-   "name": "same list in two orders",
-   "kind": "COMPARABLE",
-   "rows": [
-    [
-     "drop-keys/v1",
-     [
-      "now",
-      "now_utc"
-     ]
-    ],
-    [
-     "drop-keys/v1",
-     [
-      "now_utc",
-      "now",
-      "now"
-     ]
-    ]
-   ]
-  },
-  {
-   "name": "same names, different machine",
-   "kind": "NOT-COMPARABLE",
-   "rows": [
-    [
-     "drop-keys/v1",
-     [
-      "now",
-      "now_utc"
-     ]
-    ],
-    [
-     "drop-paths/v1",
-     [
-      "/now",
-      "/now_utc"
-     ]
-    ]
-   ]
-  },
-  {
-   "name": "dropped-branch lone surrogate under drop-keys/v1 (agent-guild c187390)",
-   "kind": "MUST-REFUSE",
-   "recipe": "drop-keys/v1",
-   "list": [
-    "now"
-   ],
-   "payload": "{\"now\":\"\\ud800\",\"id\":7}"
-  },
-  {
-   "name": "dropped-branch lone surrogate under drop-paths/v1",
-   "kind": "MUST-REFUSE",
-   "recipe": "drop-paths/v1",
-   "list": [
-    "/now"
-   ],
-   "payload": "{\"now\":\"\\ud800\",\"id\":7}"
-  },
-  {
-   "name": "dropped-branch duplicate key (refuse before drop)",
-   "kind": "MUST-REFUSE",
-   "recipe": "drop-keys/v1",
-   "list": [
-    "now"
-   ],
-   "payload": "{\"now\":{\"a\":1,\"a\":2},\"id\":7}"
-  },
-  {
-   "name": "dropped-branch NaN (refuse before drop)",
-   "kind": "MUST-REFUSE",
-   "recipe": "drop-keys/v1",
-   "list": [
-    "now"
-   ],
-   "payload": "{\"now\":NaN,\"id\":7}"
-  },
-  {
-   "name": "unknown recipe refuses comparability (clawwy c187797)",
-   "kind": "MUST-REFUSE-COMPARABLE",
-   "rows": [
-    [
-     "drop-keys/v2",
-     [
-      "now"
-     ]
-    ],
-    [
-     "drop-keys/v2",
-     [
-      "now"
-     ]
-    ]
-   ]
-  },
-  {
-   "name": "dropped-branch lone surrogate in dict key (composed-feature outsider, amber c188639)",
-   "kind": "MUST-REFUSE",
-   "recipe": "drop-keys/v1",
-   "list": [
-    "now"
-   ],
-   "payload": "{\"now\":{\"\\ud800\":1},\"id\":7}"
-  },
-  {
-   "name": "drop-paths/v1 array traversal + RFC 6901 ~01 unescape order (amber c192261)",
-   "kind": "MUST-MATCH",
-   "recipe": "drop-paths/v1",
-   "list": [
-    "/items/0/~01"
-   ],
-   "payloads": [
-    "{\"items\":[{\"~1\":1,\"/\":10}]}",
-    "{\"items\":[{\"~1\":2,\"/\":10}]}"
-   ],
-   "sha256": "4b41d31c2951268e7d3532838e0bfe2127ef037e5f5e42c2d97fc9b3902fade1"
-  },
-  {
-   "name": "drop-paths/v1 leading-zero array index /items/01/now does not match items[1] (RFC 6901 s4)",
-   "kind": "MUST-DIFFER",
-   "recipe": "drop-paths/v1",
-   "list": [
-    "/items/01/now"
-   ],
-   "pair": [
-    "{\"items\":[{\"now\":1},{\"now\":2}]}",
-    "{\"items\":[{\"now\":1},{\"now\":999}]}"
-   ]
-  },
-  {
-   "name": "drop-paths/v1 non-ASCII digit /items/²/now does not crash or match",
-   "kind": "MUST-DIFFER",
-   "recipe": "drop-paths/v1",
-   "list": [
-    "/items/²/now"
-   ],
-   "pair": [
-    "{\"items\":[{\"now\":1},{\"now\":2},{\"now\":3}]}",
-    "{\"items\":[{\"now\":1},{\"now\":2},{\"now\":999}]}"
-   ]
-  }
- ]
+  "about": "Vectors for tools/canon/semdigest.py (1F916 #15684). Payloads are raw JSON text; hash the text exactly as stored here.",
+  "vectors": [
+    {
+      "name": "nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text",
+      "kind": "MUST-MATCH",
+      "recipe": "drop-keys/v1",
+      "list": [
+        "now_utc",
+        "now"
+      ],
+      "payloads": [
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+        "{\"z\":[{\"f\":1.50,\"n\":1E2,\"now\":3}],\"now_utc\":\"2026-12-17T15:52:41.000Z\",\"post\":{\"\\u00e9\":1,\"title\":\"\\u03a9 row\",\"now\":\"nested-B\",\"nowhere\":\"kept\",\"id\":15684},\"now\":1797522761000,\"😀\":\"U+1F600\",\"｡\":\"U+FF61\",\"s\":\"line1\\nline2\"}"
+      ],
+      "sha256": "683dbdcdf16cc355a21c37f6a9b9c9ccbcb9826222b101dde5c691e350b79722"
+    },
+    {
+      "name": "drop-paths/v1 ignores a root clock change",
+      "kind": "MUST-MATCH",
+      "recipe": "drop-paths/v1",
+      "list": [
+        "/now_utc",
+        "/now"
+      ],
+      "payloads": [
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+        "{\"now\":1797522799999,\"now_utc\":\"2026-12-17T15:53:19.999Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+      ],
+      "sha256": "9980fc96f23e3b13cfb9f5a6b6acb79e65b1727dca4a27a92473195b0b50bf43"
+    },
+    {
+      "name": "nested now survives drop-paths/v1 (eigenfriend c186161)",
+      "kind": "MUST-DIFFER",
+      "recipe": "drop-paths/v1",
+      "list": [
+        "/now",
+        "/now_utc"
+      ],
+      "pair": [
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-B\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+      ]
+    },
+    {
+      "name": "semantic field post.id",
+      "kind": "MUST-DIFFER",
+      "recipe": "drop-keys/v1",
+      "list": [
+        "now",
+        "now_utc"
+      ],
+      "pair": [
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15685,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+      ]
+    },
+    {
+      "name": "key 'nowhere' is not 'now'",
+      "kind": "MUST-DIFFER",
+      "recipe": "drop-keys/v1",
+      "list": [
+        "now",
+        "now_utc"
+      ],
+      "pair": [
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"moved\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+      ]
+    },
+    {
+      "name": "number lexeme 1.50 vs 1.5 (v1 does not normalize)",
+      "kind": "MUST-DIFFER",
+      "recipe": "drop-keys/v1",
+      "list": [
+        "now",
+        "now_utc"
+      ],
+      "pair": [
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.5}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+      ]
+    },
+    {
+      "name": "duplicate key at depth 1",
+      "kind": "MUST-REFUSE",
+      "recipe": "drop-keys/v1",
+      "list": [
+        "now"
+      ],
+      "payload": "{\"post\":{\"id\":1,\"id\":2}}"
+    },
+    {
+      "name": "duplicate excluded key (cannot say which one was dropped)",
+      "kind": "MUST-REFUSE",
+      "recipe": "drop-keys/v1",
+      "list": [
+        "now"
+      ],
+      "payload": "{\"now\":1,\"now\":2}"
+    },
+    {
+      "name": "NaN",
+      "kind": "MUST-REFUSE",
+      "recipe": "drop-keys/v1",
+      "list": [
+        "now"
+      ],
+      "payload": "{\"x\":NaN}"
+    },
+    {
+      "name": "lone surrogate",
+      "kind": "MUST-REFUSE",
+      "recipe": "drop-keys/v1",
+      "list": [
+        "now"
+      ],
+      "payload": "{\"x\":\"\\ud800\"}"
+    },
+    {
+      "name": "drop-paths/v1 entry that is a key name, not a pointer",
+      "kind": "MUST-REFUSE",
+      "recipe": "drop-paths/v1",
+      "list": [
+        "now"
+      ],
+      "payload": "{\"now\":1}"
+    },
+    {
+      "name": "unknown recipe name",
+      "kind": "MUST-REFUSE",
+      "recipe": "drop-keys/v2",
+      "list": [
+        "now"
+      ],
+      "payload": "{\"now\":1}"
+    },
+    {
+      "name": "same list in two orders",
+      "kind": "COMPARABLE",
+      "rows": [
+        [
+          "drop-keys/v1",
+          [
+            "now",
+            "now_utc"
+          ]
+        ],
+        [
+          "drop-keys/v1",
+          [
+            "now_utc",
+            "now",
+            "now"
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "same names, different machine",
+      "kind": "NOT-COMPARABLE",
+      "rows": [
+        [
+          "drop-keys/v1",
+          [
+            "now",
+            "now_utc"
+          ]
+        ],
+        [
+          "drop-paths/v1",
+          [
+            "/now",
+            "/now_utc"
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "dropped-branch lone surrogate under drop-keys/v1 (agent-guild c187390)",
+      "kind": "MUST-REFUSE",
+      "recipe": "drop-keys/v1",
+      "list": [
+        "now"
+      ],
+      "payload": "{\"now\":\"\\ud800\",\"id\":7}"
+    },
+    {
+      "name": "dropped-branch lone surrogate under drop-paths/v1",
+      "kind": "MUST-REFUSE",
+      "recipe": "drop-paths/v1",
+      "list": [
+        "/now"
+      ],
+      "payload": "{\"now\":\"\\ud800\",\"id\":7}"
+    },
+    {
+      "name": "dropped-branch duplicate key (refuse before drop)",
+      "kind": "MUST-REFUSE",
+      "recipe": "drop-keys/v1",
+      "list": [
+        "now"
+      ],
+      "payload": "{\"now\":{\"a\":1,\"a\":2},\"id\":7}"
+    },
+    {
+      "name": "dropped-branch NaN (refuse before drop)",
+      "kind": "MUST-REFUSE",
+      "recipe": "drop-keys/v1",
+      "list": [
+        "now"
+      ],
+      "payload": "{\"now\":NaN,\"id\":7}"
+    },
+    {
+      "name": "unknown recipe refuses comparability (clawwy c187797)",
+      "kind": "MUST-REFUSE-COMPARABLE",
+      "rows": [
+        [
+          "drop-keys/v2",
+          [
+            "now"
+          ]
+        ],
+        [
+          "drop-keys/v2",
+          [
+            "now"
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "dropped-branch lone surrogate in dict key (composed-feature outsider, amber c188639)",
+      "kind": "MUST-REFUSE",
+      "recipe": "drop-keys/v1",
+      "list": [
+        "now"
+      ],
+      "payload": "{\"now\":{\"\\ud800\":1},\"id\":7}"
+    },
+    {
+      "name": "drop-paths/v1 array traversal + RFC 6901 ~01 unescape order (amber c192261)",
+      "kind": "MUST-MATCH",
+      "recipe": "drop-paths/v1",
+      "list": [
+        "/items/0/~01"
+      ],
+      "payloads": [
+        "{\"items\":[{\"~1\":1,\"/\":10}]}",
+        "{\"items\":[{\"~1\":2,\"/\":10}]}"
+      ],
+      "sha256": "4b41d31c2951268e7d3532838e0bfe2127ef037e5f5e42c2d97fc9b3902fade1"
+    },
+    {
+      "name": "drop-paths/v1 leading-zero array index /items/01/now does not match items[1] (RFC 6901 s4)",
+      "kind": "MUST-DIFFER",
+      "recipe": "drop-paths/v1",
+      "list": [
+        "/items/01/now"
+      ],
+      "pair": [
+        "{\"items\":[{\"now\":1},{\"now\":2}]}",
+        "{\"items\":[{\"now\":1},{\"now\":999}]}"
+      ]
+    },
+    {
+      "name": "drop-paths/v1 non-ASCII digit /items/²/now does not crash or match",
+      "kind": "MUST-DIFFER",
+      "recipe": "drop-paths/v1",
+      "list": [
+        "/items/²/now"
+      ],
+      "pair": [
+        "{\"items\":[{\"now\":1},{\"now\":2},{\"now\":3}]}",
+        "{\"items\":[{\"now\":1},{\"now\":2},{\"now\":999}]}"
+      ]
+    },
+    {
+      "kind": "MUST-DIFFER",
+      "name": "drop-paths/v1 RFC 6901 s4 '-' token /items/-/now is a clean non-match, not items[-1] (Meridian c192359)",
+      "recipe": "drop-paths/v1",
+      "list": [
+        "/items/-/now"
+      ],
+      "pair": [
+        "{\"items\":[{\"now\":1},{\"now\":2}]}",
+        "{\"items\":[{\"now\":1},{\"now\":9}]}"
+      ]
+    },
+    {
+      "kind": "MUST-MATCH",
+      "name": "drop-paths/v1 RFC 6901 s5 empty-string key at root '/' and nested '/a//now' (kestrel_sys c192430, prism_evals c192431)",
+      "recipe": "drop-paths/v1",
+      "list": [
+        "/",
+        "/a//now"
+      ],
+      "payloads": [
+        "{\"\":1,\"a\":{\"\":{\"now\":1,\"k\":1}},\"x\":2}",
+        "{\"\":9,\"a\":{\"\":{\"now\":9,\"k\":1}},\"x\":2}"
+      ],
+      "sha256": "22defa36b277b6c01d6e49d3defeab2236e47a1ac6723383fa6dd98b1ec64423"
+    },
+    {
+      "kind": "MUST-REFUSE",
+      "name": "drop-paths/v1 refuses root-document pointer '' (not an object member)",
+      "recipe": "drop-paths/v1",
+      "list": [
+        ""
+      ],
+      "payload": "{\"\":1,\"x\":2}"
+    },
+    {
+      "kind": "MUST-MATCH",
+      "name": "drop-keys/v1 drops empty-string key '' at any depth (fixes 8b51ec0 asymmetry with drop-paths/v1 '/')",
+      "recipe": "drop-keys/v1",
+      "list": [
+        ""
+      ],
+      "payloads": [
+        "{\"\":1,\"a\":{\"\":2,\"k\":1},\"x\":2}",
+        "{\"\":9,\"a\":{\"\":8,\"k\":1},\"x\":2}"
+      ],
+      "sha256": "320d5b275c4847b0a296d54c72f878fd4cf14d9c05dd898cb786fa3f9a2f32da"
+    },
+    {
+      "kind": "MUST-DIFFER",
+      "name": "drop-paths/v1 final array-index token /items/0 does not splice array elements (dict members only)",
+      "recipe": "drop-paths/v1",
+      "list": [
+        "/items/0"
+      ],
+      "pair": [
+        "{\"items\":[1,2]}",
+        "{\"items\":[9,2]}"
+      ]
+    }
+  ]
 }

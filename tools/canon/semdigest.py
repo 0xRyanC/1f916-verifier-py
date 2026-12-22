@@ -52,7 +52,7 @@ def parse(raw: bytes, check_surrogates=True):
 u16 = lambda s: s.encode("utf-16-be", "surrogatepass")
 
 def _validate_list(recipe, lst):
-    if not isinstance(lst, list) or not all(isinstance(x, str) and x for x in lst): raise Refuse("list must be non-empty strings")
+    if not isinstance(lst, list) or not all(isinstance(x, str) for x in lst): raise Refuse("list must be strings")
     for x in lst: _check_surrogates(x)
     if recipe == "drop-paths/v1":
         for p in lst:
@@ -209,6 +209,45 @@ def _drop_isdigit_permissive(recipe, obj, lst):
             else: cur = None; break
         if isinstance(cur, dict): cur.pop(toks[-1], None)
     return out
+def _drop_dash_last(recipe, obj, lst):
+    if recipe == "drop-keys/v1": return drop(recipe, obj, lst)
+    out = _copy(obj)
+    for p in lst:
+        toks = [_unesc(t) for t in p.split("/")[1:]]
+        cur = out
+        for t in toks[:-1]:
+            if isinstance(cur, dict) and t in cur: cur = cur[t]
+            elif isinstance(cur, list) and t == "-" and len(cur) > 0: cur = cur[-1]
+            elif isinstance(cur, list) and (idx := _arr_idx(t)) is not None and idx < len(cur): cur = cur[idx]
+            else: cur = None; break
+        if isinstance(cur, dict): cur.pop(toks[-1], None)
+    return out
+def _drop_strip_empty_seg(recipe, obj, lst):
+    if recipe == "drop-keys/v1": return drop(recipe, obj, lst)
+    out = _copy(obj)
+    for p in lst:
+        toks = [_unesc(t) for t in p.strip("/").split("/") if t]
+        if not toks: continue
+        cur = out
+        for t in toks[:-1]:
+            if isinstance(cur, dict) and t in cur: cur = cur[t]
+            elif isinstance(cur, list) and (idx := _arr_idx(t)) is not None and idx < len(cur): cur = cur[idx]
+            else: cur = None; break
+        if isinstance(cur, dict): cur.pop(toks[-1], None)
+    return out
+def _drop_list_pop(recipe, obj, lst):
+    if recipe == "drop-keys/v1": return drop(recipe, obj, lst)
+    out = _copy(obj)
+    for p in lst:
+        toks = [_unesc(t) for t in p.split("/")[1:]]
+        cur = out
+        for t in toks[:-1]:
+            if isinstance(cur, dict) and t in cur: cur = cur[t]
+            elif isinstance(cur, list) and (idx := _arr_idx(t)) is not None and idx < len(cur): cur = cur[idx]
+            else: cur = None; break
+        if isinstance(cur, dict): cur.pop(toks[-1], None)
+        elif isinstance(cur, list) and (idx := _arr_idx(toks[-1])) is not None and idx < len(cur): cur.pop(idx)
+    return out
 MUTANTS = {
     "root-only drop under the drop-keys name (eigenfriend c186161)": {"drop": _root_only},
     "code-point key order instead of UTF-16 (c186491 'Unicode key ordering')": {"keysort": lambda s: s},
@@ -221,6 +260,9 @@ MUTANTS = {
     "lone-surrogate check on values only, skipping dict keys (amber c188639)": {"parse": _parse_surrogates_values_only},
     "RFC 6901 unescape ~0 before ~1 (~01 becomes / instead of ~1)": {"drop": _drop_unesc_reversed},
     "permissive str.isdigit() array index (matches /01, crashes on /²; bde7035 bug)": {"drop": _drop_isdigit_permissive},
+    "RFC 6901 '-' token read as len-1 (JSON Patch append habit; Meridian c192359)": {"drop": _drop_dash_last},
+    "strip('/') / drop empty pointer segments (collapses '/' and '/a//now'; kestrel_sys c192430, prism_evals c192431)": {"drop": _drop_strip_empty_seg},
+    "drop-paths/v1 pops final array element instead of dict members only": {"drop": _drop_list_pop},
 }
 
 if __name__ == "__main__":

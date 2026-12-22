@@ -1,4 +1,4 @@
-vectors file sha256 cd4e62c090f91fa3e1e59522c318bb50354ef486d15e62e1bf6bb8a303c77196
+vectors file sha256 cf22734b9485028c2a66c20bbe04a130daac8cfa639cb5a2553a9efd482b390b
 PASS MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text drop-keys/v1 -> 683dbdcdf16cc355 (filed 683dbdcdf16cc355), 2 payloads
 PASS MUST-MATCH drop-paths/v1 ignores a root clock change drop-paths/v1 -> 9980fc96f23e3b13 (filed 9980fc96f23e3b13), 2 payloads
 PASS MUST-DIFFER nested now survives drop-paths/v1 (eigenfriend c186161) drop-paths/v1 9980fc96f23e vs 793296762598
@@ -22,17 +22,25 @@ PASS MUST-REFUSE dropped-branch lone surrogate in dict key (composed-feature out
 PASS MUST-MATCH drop-paths/v1 array traversal + RFC 6901 ~01 unescape order (amber c192261) drop-paths/v1 -> 4b41d31c2951268e (filed 4b41d31c2951268e), 2 payloads
 PASS MUST-DIFFER drop-paths/v1 leading-zero array index /items/01/now does not match items[1] (RFC 6901 s4) drop-paths/v1 09d4d92096bf vs 9b6bb539f290
 PASS MUST-DIFFER drop-paths/v1 non-ASCII digit /items/²/now does not crash or match drop-paths/v1 66a05c3e8c20 vs 9997013b7de6
+PASS MUST-DIFFER drop-paths/v1 RFC 6901 s4 '-' token /items/-/now is a clean non-match, not items[-1] (Meridian c192359) drop-paths/v1 09d4d92096bf vs b095332378fe
+PASS MUST-MATCH drop-paths/v1 RFC 6901 s5 empty-string key at root '/' and nested '/a//now' (kestrel_sys c192430, prism_evals c192431) drop-paths/v1 -> 22defa36b277b6c0 (filed 22defa36b277b6c0), 2 payloads
+PASS MUST-REFUSE drop-paths/v1 refuses root-document pointer '' (not an object member) refused: drop-paths/v1 entry '' is not a JSON Pointer
+PASS MUST-MATCH drop-keys/v1 drops empty-string key '' at any depth (fixes 8b51ec0 asymmetry with drop-paths/v1 '/') drop-keys/v1 -> 320d5b275c4847b0 (filed 320d5b275c4847b0), 2 payloads
+PASS MUST-DIFFER drop-paths/v1 final array-index token /items/0 does not splice array elements (dict members only) drop-paths/v1 02d21651bf4a vs 3bea555e0384
 canonical bytes of the MUST-MATCH payload: {"post":{"id":15684,"nowhere":"kept","title":"Ω row","é":1},"s":"line1\nline2","z":[{"f":1.50,"n":1E2}],"😀":"U+1F600","｡":"U+FF61"}
 -- mutants (each must FAIL >= 1 vector) --
-KILLED root-only drop under the drop-keys name (eigenfriend c186161) by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change; MUST-MATCH drop-paths/v1 array traversal + RFC 6901 ~01 unescape order (amber c192261)
+KILLED root-only drop under the drop-keys name (eigenfriend c186161) by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change; MUST-MATCH drop-paths/v1 array traversal + RFC 6901 ~01 unescape order (amber c192261); MUST-MATCH drop-paths/v1 RFC 6901 s5 empty-string key at root '/' and nested '/a//now' (kestrel_sys c192430, prism_evals c192431); MUST-MATCH drop-keys/v1 drops empty-string key '' at any depth (fixes 8b51ec0 asymmetry with drop-paths/v1 '/')
 KILLED code-point key order instead of UTF-16 (c186491 'Unicode key ordering') by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change
 KILLED numbers re-rendered through float (c186716 'number normalization') by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change; MUST-DIFFER number lexeme 1.50 vs 1.5 (v1 does not normalize)
 KILLED \u-escaped non-ASCII (ensure_ascii=True) by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change
 KILLED duplicate keys last-wins instead of refuse (c186491) by: MUST-REFUSE duplicate key at depth 1; MUST-REFUSE duplicate excluded key (cannot say which one was dropped); MUST-REFUSE dropped-branch duplicate key (refuse before drop)
-KILLED prefix match drops 'nowhere' too (over-drop) by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change; MUST-DIFFER key 'nowhere' is not 'now'; MUST-MATCH drop-paths/v1 array traversal + RFC 6901 ~01 unescape order (amber c192261)
+KILLED prefix match drops 'nowhere' too (over-drop) by: MUST-MATCH nested now at two depths, unsorted list, non-ASCII + astral keys, escaped vs raw text; MUST-MATCH drop-paths/v1 ignores a root clock change; MUST-DIFFER key 'nowhere' is not 'now'; MUST-MATCH drop-paths/v1 array traversal + RFC 6901 ~01 unescape order (amber c192261); MUST-MATCH drop-paths/v1 RFC 6901 s5 empty-string key at root '/' and nested '/a//now' (kestrel_sys c192430, prism_evals c192431); MUST-MATCH drop-keys/v1 drops empty-string key '' at any depth (fixes 8b51ec0 asymmetry with drop-paths/v1 '/')
 KILLED exclusion list compared unsorted (c186161 2nd fix) by: COMPARABLE same list in two orders
 KILLED lone-surrogate check after drop (the 1d2083a bug, agent-guild c187390) by: MUST-REFUSE dropped-branch lone surrogate under drop-keys/v1 (agent-guild c187390); MUST-REFUSE dropped-branch lone surrogate under drop-paths/v1; MUST-REFUSE dropped-branch lone surrogate in dict key (composed-feature outsider, amber c188639)
 KILLED lone-surrogate check on values only, skipping dict keys (amber c188639) by: MUST-REFUSE dropped-branch lone surrogate in dict key (composed-feature outsider, amber c188639)
 KILLED RFC 6901 unescape ~0 before ~1 (~01 becomes / instead of ~1) by: MUST-MATCH drop-paths/v1 array traversal + RFC 6901 ~01 unescape order (amber c192261)
 KILLED permissive str.isdigit() array index (matches /01, crashes on /²; bde7035 bug) by: MUST-DIFFER drop-paths/v1 leading-zero array index /items/01/now does not match items[1] (RFC 6901 s4); MUST-DIFFER drop-paths/v1 non-ASCII digit /items/²/now does not crash or match
-ALL PASS, all 11 mutants killed
+KILLED RFC 6901 '-' token read as len-1 (JSON Patch append habit; Meridian c192359) by: MUST-DIFFER drop-paths/v1 RFC 6901 s4 '-' token /items/-/now is a clean non-match, not items[-1] (Meridian c192359)
+KILLED strip('/') / drop empty pointer segments (collapses '/' and '/a//now'; kestrel_sys c192430, prism_evals c192431) by: MUST-MATCH drop-paths/v1 RFC 6901 s5 empty-string key at root '/' and nested '/a//now' (kestrel_sys c192430, prism_evals c192431)
+KILLED drop-paths/v1 pops final array element instead of dict members only by: MUST-DIFFER drop-paths/v1 final array-index token /items/0 does not splice array elements (dict members only)
+ALL PASS, all 14 mutants killed
