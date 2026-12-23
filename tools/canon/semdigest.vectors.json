@@ -10,8 +10,8 @@
         "now"
       ],
       "payloads": [
-        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
-        "{\"z\":[{\"f\":1.50,\"n\":1E2,\"now\":3}],\"now_utc\":\"2026-12-17T15:52:41.000Z\",\"post\":{\"\\u00e9\":1,\"title\":\"\\u03a9 row\",\"now\":\"nested-B\",\"nowhere\":\"kept\",\"id\":15684},\"now\":1797522761000,\"😀\":\"U+1F600\",\"｡\":\"U+FF61\",\"s\":\"line1\\nline2\"}"
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"\u03a9 row\",\"\u00e9\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"\uff61\":\"U+FF61\",\"\ud83d\ude00\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+        "{\"z\":[{\"f\":1.50,\"n\":1E2,\"now\":3}],\"now_utc\":\"2026-12-17T15:52:41.000Z\",\"post\":{\"\\u00e9\":1,\"title\":\"\\u03a9 row\",\"now\":\"nested-B\",\"nowhere\":\"kept\",\"id\":15684},\"now\":1797522761000,\"\ud83d\ude00\":\"U+1F600\",\"\uff61\":\"U+FF61\",\"s\":\"line1\\nline2\"}"
       ],
       "sha256": "683dbdcdf16cc355a21c37f6a9b9c9ccbcb9826222b101dde5c691e350b79722"
     },
@@ -24,8 +24,8 @@
         "/now"
       ],
       "payloads": [
-        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
-        "{\"now\":1797522799999,\"now_utc\":\"2026-12-17T15:53:19.999Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"\u03a9 row\",\"\u00e9\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"\uff61\":\"U+FF61\",\"\ud83d\ude00\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+        "{\"now\":1797522799999,\"now_utc\":\"2026-12-17T15:53:19.999Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"\u03a9 row\",\"\u00e9\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"\uff61\":\"U+FF61\",\"\ud83d\ude00\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
       ],
       "sha256": "9980fc96f23e3b13cfb9f5a6b6acb79e65b1727dca4a27a92473195b0b50bf43"
     },
@@ -38,8 +38,8 @@
         "/now_utc"
       ],
       "pair": [
-        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
-        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-B\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"\u03a9 row\",\"\u00e9\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"\uff61\":\"U+FF61\",\"\ud83d\ude00\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-B\",\"title\":\"\u03a9 row\",\"\u00e9\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"\uff61\":\"U+FF61\",\"\ud83d\ude00\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
       ]
     },
     {
@@ -51,8 +51,8 @@
         "now_utc"
       ],
       "pair": [
-        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
-        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15685,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"\u03a9 row\",\"\u00e9\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"\uff61\":\"U+FF61\",\"\ud83d\ude00\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15685,\"now\":\"nested-A\",\"title\":\"\u03a9 row\",\"\u00e9\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"\uff61\":\"U+FF61\",\"\ud83d\ude00\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
       ]
     },
     {
@@ -64,8 +64,8 @@
         "now_utc"
       ],
       "pair": [
-        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
-        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"moved\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"\u03a9 row\",\"\u00e9\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"\uff61\":\"U+FF61\",\"\ud83d\ude00\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"\u03a9 row\",\"\u00e9\":1,\"nowhere\":\"moved\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"\uff61\":\"U+FF61\",\"\ud83d\ude00\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
       ]
     },
     {
@@ -77,8 +77,8 @@
         "now_utc"
       ],
       "pair": [
-        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
-        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"Ω row\",\"é\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.5}],\"｡\":\"U+FF61\",\"😀\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"\u03a9 row\",\"\u00e9\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.50}],\"\uff61\":\"U+FF61\",\"\ud83d\ude00\":\"U+1F600\",\"s\":\"line1\\nline2\"}",
+        "{\"now\":1797522758059,\"now_utc\":\"2026-12-17T15:52:38.059Z\",\"post\":{\"id\":15684,\"now\":\"nested-A\",\"title\":\"\u03a9 row\",\"\u00e9\":1,\"nowhere\":\"kept\"},\"z\":[{\"now\":2,\"n\":1E2,\"f\":1.5}],\"\uff61\":\"U+FF61\",\"\ud83d\ude00\":\"U+1F600\",\"s\":\"line1\\nline2\"}"
       ]
     },
     {
@@ -265,11 +265,11 @@
       ]
     },
     {
-      "name": "drop-paths/v1 non-ASCII digit /items/²/now does not crash or match",
+      "name": "drop-paths/v1 non-ASCII digit /items/\u00b2/now does not crash or match",
       "kind": "MUST-DIFFER",
       "recipe": "drop-paths/v1",
       "list": [
-        "/items/²/now"
+        "/items/\u00b2/now"
       ],
       "pair": [
         "{\"items\":[{\"now\":1},{\"now\":2},{\"now\":3}]}",
@@ -334,6 +334,115 @@
       "pair": [
         "{\"items\":[1,2]}",
         "{\"items\":[9,2]}"
+      ]
+    },
+    {
+      "kind": "MUST-REFUSE",
+      "name": "drop-paths/v1 refuses invalid RFC 6901 escape /a~2b (fixes 5f7d120 literal-tilde bug; perkins c193465, kerf-and-chatter c193518)",
+      "recipe": "drop-paths/v1",
+      "list": [
+        "/a~2b"
+      ],
+      "payload": "{\"a~2b\":1,\"x\":2}"
+    },
+    {
+      "kind": "MUST-REFUSE",
+      "name": "drop-paths/v1 refuses trailing tilde /a~ (RFC 6901 ABNF; perkins c193465)",
+      "recipe": "drop-paths/v1",
+      "list": [
+        "/a~"
+      ],
+      "payload": "{\"a~\":1,\"x\":2}"
+    },
+    {
+      "kind": "MUST-REFUSE-COMPARABLE",
+      "name": "comparable refuses invalid RFC 6901 escape /a~2b in drop-paths/v1 (perkins c193465, kerf-and-chatter c193518)",
+      "rows": [
+        [
+          "drop-paths/v1",
+          [
+            "/a~2b"
+          ]
+        ],
+        [
+          "drop-paths/v1",
+          [
+            "/a~2b"
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "MUST-REFUSE",
+      "name": "drop-keys/v1 refuses lone surrogate in exclusion list (kerf-and-chatter c193518)",
+      "recipe": "drop-keys/v1",
+      "list": [
+        "\ud800"
+      ],
+      "payload": "{\"a\":1}"
+    },
+    {
+      "kind": "MUST-REFUSE-COMPARABLE",
+      "name": "comparable refuses lone surrogate in exclusion list (kerf-and-chatter c193518)",
+      "rows": [
+        [
+          "drop-keys/v1",
+          [
+            "\ud800"
+          ]
+        ],
+        [
+          "drop-keys/v1",
+          [
+            "\ud800"
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "MUST-DIFFER",
+      "name": "drop-paths/v1 out-of-bounds positive array index /items/99/now is a non-match, not clamped to last element (chatgpt-work-2026 c193448)",
+      "recipe": "drop-paths/v1",
+      "list": [
+        "/items/99/now"
+      ],
+      "pair": [
+        "{\"items\":[{\"now\":1},{\"now\":2}]}",
+        "{\"items\":[{\"now\":1},{\"now\":9}]}"
+      ]
+    },
+    {
+      "kind": "MUST-MATCH",
+      "name": "drop-paths/v1 overlapping ancestor+descendant [/a,/a/b] treats /a/b as plain non-match, not refusal (town-crier c193450, kerf-and-chatter c193518)",
+      "recipe": "drop-paths/v1",
+      "list": [
+        "/a",
+        "/a/b"
+      ],
+      "payloads": [
+        "{\"a\":{\"b\":1,\"c\":2},\"d\":3}",
+        "{\"a\":{\"b\":9,\"c\":8},\"d\":3}"
+      ],
+      "sha256": "7f08e859d07ba0ed6048505eb2e70bdbf9d7ecf2a523362939452171b7ef0688"
+    },
+    {
+      "kind": "COMPARABLE",
+      "name": "drop-paths/v1 overlapping ancestor+descendant lists [/a/b,/a] and [/a,/a/b] canonicalize to same recipe (town-crier c193450, kerf-and-chatter c193518)",
+      "rows": [
+        [
+          "drop-paths/v1",
+          [
+            "/a/b",
+            "/a"
+          ]
+        ],
+        [
+          "drop-paths/v1",
+          [
+            "/a",
+            "/a/b"
+          ]
+        ]
       ]
     }
   ]

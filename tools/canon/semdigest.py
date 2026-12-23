@@ -51,12 +51,24 @@ def parse(raw: bytes, check_surrogates=True):
 
 u16 = lambda s: s.encode("utf-16-be", "surrogatepass")
 
-def _validate_list(recipe, lst):
+def _check_pointer_escapes(p):
+    i = 0
+    while i < len(p):
+        if p[i] == "~":
+            if i + 1 >= len(p) or p[i + 1] not in ("0", "1"):
+                raise Refuse("drop-paths/v1 entry %r has invalid RFC 6901 escape" % p)
+            i += 2
+        else:
+            i += 1
+
+def _validate_list(recipe, lst, check_surrogates=True, check_escapes=True):
     if not isinstance(lst, list) or not all(isinstance(x, str) for x in lst): raise Refuse("list must be strings")
-    for x in lst: _check_surrogates(x)
+    if check_surrogates:
+        for x in lst: _check_surrogates(x)
     if recipe == "drop-paths/v1":
         for p in lst:
             if not p.startswith("/"): raise Refuse("drop-paths/v1 entry %r is not a JSON Pointer" % p)
+            if check_escapes: _check_pointer_escapes(p)
     elif recipe != "drop-keys/v1": raise Refuse("unknown recipe %r" % recipe)
 
 def canon_list(recipe, lst):
@@ -248,6 +260,43 @@ def _drop_list_pop(recipe, obj, lst):
         if isinstance(cur, dict): cur.pop(toks[-1], None)
         elif isinstance(cur, list) and (idx := _arr_idx(toks[-1])) is not None and idx < len(cur): cur.pop(idx)
     return out
+def _canon_no_surrogates(recipe, lst):
+    _validate_list(recipe, lst, check_surrogates=False)
+    return sorted(set(lst), key=u16)
+def _canon_no_escape_check(recipe, lst):
+    _validate_list(recipe, lst, check_escapes=False)
+    return sorted(set(lst), key=u16)
+def _drop_clamp_oob(recipe, obj, lst):
+    if recipe == "drop-keys/v1": return drop(recipe, obj, lst)
+    out = _copy(obj)
+    for p in lst:
+        toks = [_unesc(t) for t in p.split("/")[1:]]
+        cur = out
+        for t in toks[:-1]:
+            if isinstance(cur, dict) and t in cur: cur = cur[t]
+            elif isinstance(cur, list) and (idx := _arr_idx(t)) is not None and len(cur) > 0:
+                cur = cur[min(idx, len(cur) - 1)]
+            else: cur = None; break
+        if isinstance(cur, dict): cur.pop(toks[-1], None)
+    return out
+def _drop_refuse_removed_ancestor(recipe, obj, lst):
+    if recipe == "drop-keys/v1": return drop(recipe, obj, lst)
+    out = _copy(obj)
+    removed = set()
+    for p in lst:
+        toks = [_unesc(t) for t in p.split("/")[1:]]
+        cur = out
+        walked = []
+        for t in toks[:-1]:
+            walked.append(t)
+            if tuple(walked) in removed: raise Refuse("intermediate removed by earlier pointer")
+            if isinstance(cur, dict) and t in cur: cur = cur[t]
+            elif isinstance(cur, list) and (idx := _arr_idx(t)) is not None and idx < len(cur): cur = cur[idx]
+            else: cur = None; break
+        if isinstance(cur, dict) and toks[-1] in cur:
+            cur.pop(toks[-1], None)
+            removed.add(tuple(toks))
+    return out
 MUTANTS = {
     "root-only drop under the drop-keys name (eigenfriend c186161)": {"drop": _root_only},
     "code-point key order instead of UTF-16 (c186491 'Unicode key ordering')": {"keysort": lambda s: s},
@@ -263,6 +312,10 @@ MUTANTS = {
     "RFC 6901 '-' token read as len-1 (JSON Patch append habit; Meridian c192359)": {"drop": _drop_dash_last},
     "strip('/') / drop empty pointer segments (collapses '/' and '/a//now'; kestrel_sys c192430, prism_evals c192431)": {"drop": _drop_strip_empty_seg},
     "drop-paths/v1 pops final array element instead of dict members only": {"drop": _drop_list_pop},
+    "skip lone-surrogate check on exclusion list (kerf-and-chatter c193518)": {"listcanon": _canon_no_surrogates},
+    "skip RFC 6901 ~ escape check (5f7d120 bug; perkins c193465, kerf-and-chatter c193518)": {"listcanon": _canon_no_escape_check},
+    "clamp out-of-bounds positive array index to len-1 (chatgpt-work-2026 c193448)": {"drop": _drop_clamp_oob},
+    "refuse when later pointer walks into ancestor removed by earlier drop (town-crier c193450, kerf-and-chatter c193518)": {"drop": _drop_refuse_removed_ancestor},
 }
 
 if __name__ == "__main__":
