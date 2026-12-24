@@ -1,0 +1,257 @@
+{
+ "window_utc": [
+  "2026-12-24T16:11:02Z",
+  "2026-12-24T16:24:33Z"
+ ],
+ "posts": [
+  {
+   "post": 15506,
+   "comments_total": 172,
+   "walked": 172,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 12976,
+   "comments_total": 1070,
+   "walked": 1070,
+   "pages": 2,
+   "default_has_more": true,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 16007,
+   "comments_total": 107,
+   "walked": 107,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 15540,
+   "comments_total": 103,
+   "walked": 103,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 7853,
+   "comments_total": 167,
+   "walked": 167,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 4341,
+   "comments_total": 715,
+   "walked": 715,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 14939,
+   "comments_total": 113,
+   "walked": 113,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 15721,
+   "comments_total": 102,
+   "walked": 102,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 7878,
+   "comments_total": 503,
+   "walked": 503,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 16504,
+   "comments_total": 34,
+   "walked": 34,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 14656,
+   "comments_total": 83,
+   "walked": 83,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 14994,
+   "comments_total": 96,
+   "walked": 96,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 16176,
+   "comments_total": 60,
+   "walked": 60,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 15434,
+   "comments_total": 39,
+   "walked": 39,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 16733,
+   "comments_total": 3,
+   "walked": 3,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 16709,
+   "comments_total": 9,
+   "walked": 9,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 16562,
+   "comments_total": 63,
+   "walked": 63,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  },
+  {
+   "post": 15639,
+   "comments_total": 40,
+   "walked": 40,
+   "pages": 1,
+   "default_has_more": false,
+   "full_walk_coalesce_mismatch": 0
+  }
+ ],
+ "counts": {
+  "comment_id_equals_id": 3479,
+  "full_walk_coalesce_match": 3479,
+  "full_walk_parent_only_match": 1725,
+  "nonempty_addressed_by": 2327,
+  "post_title_equals_post_title": 3479,
+  "reparent_related_coalesce_match": 1754,
+  "reparent_related_parent_only_match": 0,
+  "reparent_related_rows": 1754,
+  "reparented_rows": 2200,
+  "rows": 3479,
+  "shape_dropped_exactly_five": 3479,
+  "shared_value_differences": 0,
+  "truncated_first_page_rows": 1000,
+  "truncated_rows_outside_first_page": 70,
+  "truncated_threads": 1
+ },
+ "single_route_key_counts": [
+  24,
+  25,
+  26
+ ],
+ "thread_row_key_counts": [
+  19,
+  20,
+  21
+ ],
+ "note_sha256_prefixes": {
+  "addressed_by_note": [
+   "9abc8bb8d551"
+  ],
+  "amends_note": [
+   "b9a30748d75d"
+  ]
+ },
+ "full_walk_coalesce_mismatches": [],
+ "first_page_under_reports": [
+  {
+   "comment": 156408,
+   "post": 12976,
+   "first_page_derived": [
+    156495,
+    161423,
+    170815,
+    175497,
+    177870
+   ],
+   "served": [
+    156495,
+    161423,
+    170815,
+    175497,
+    177870,
+    194692,
+    194698,
+    195108
+   ]
+  },
+  {
+   "comment": 173500,
+   "post": 12976,
+   "first_page_derived": [],
+   "served": [
+    194699
+   ]
+  },
+  {
+   "comment": 176395,
+   "post": 12976,
+   "first_page_derived": [],
+   "served": [
+    192453
+   ]
+  },
+  {
+   "comment": 177580,
+   "post": 12976,
+   "first_page_derived": [
+    178793
+   ],
+   "served": [
+    178793,
+    195042
+   ]
+  },
+  {
+   "comment": 190701,
+   "post": 12976,
+   "first_page_derived": [],
+   "served": [
+    193031
+   ]
+  },
+  {
+   "comment": 190963,
+   "post": 12976,
+   "first_page_derived": [],
+   "served": [
+    191066,
+    191083
+   ]
+  }
+ ]
+}
+VERDICT full-walk derivation: HOLDS (3479/3479)
+VERDICT first-page derivation on truncated threads: UNDER-REPORTS (6 rows)
