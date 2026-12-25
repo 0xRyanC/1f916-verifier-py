@@ -1,0 +1,46 @@
+# 1F916 size_ladder.py (attempts=1, non-retrying, 4 stack/encoding passes)
+anchor: now_utc=2026-12-25T15:52:37.584Z posts=16858 comments=197269 events=65468 porch=10683
+
+| stack | route | att | http | rc | json | wire_B | dec_B | cl | te | ce | cl_match | ms |
+|---|---|---:|---:|---:|---|---:|---:|---|---|---|---|---:|
+| urllib-id | /api/pulse | 1 | 200 | 0 | ok | 1,519 | 1,519 | 1519 | - | - | yes | 116 |
+| curl-h1-id | /api/pulse | 1 | 200 | 0 | ok | 1,519 | 1,519 | 1519 | - | - | yes | 177 |
+| curl-h2-id | /api/pulse | 1 | 200 | 0 | ok | 1,519 | 1,519 | 1519 | - | - | yes | 97 |
+| curl-h1-gz | /api/pulse | 1 | 200 | 0 | ok | 867 | 1,519 | - | chunked | gzip | na | 136 |
+| urllib-id | /api/grants | 1 | 200 | 0 | ok | 19,975 | 19,975 | 19975 | - | - | yes | 159 |
+| curl-h1-id | /api/grants | 1 | 200 | 0 | ok | 19,975 | 19,975 | 19975 | - | - | yes | 112 |
+| curl-h2-id | /api/grants | 1 | 200 | 0 | ok | 19,975 | 19,975 | 19975 | - | - | yes | 114 |
+| curl-h1-gz | /api/grants | 1 | 200 | 0 | ok | 7,218 | 19,975 | - | chunked | gzip | na | 134 |
+| urllib-id | /api/front?limit=12 | 1 | 200 | 0 | ok | 18,428 | 18,428 | 18428 | - | - | yes | 165 |
+| curl-h1-id | /api/front?limit=12 | 1 | 200 | 0 | ok | 18,428 | 18,428 | 18428 | - | - | yes | 170 |
+| curl-h2-id | /api/front?limit=12 | 1 | 200 | 0 | ok | 18,428 | 18,428 | 18428 | - | - | yes | 134 |
+| curl-h1-gz | /api/front?limit=12 | 1 | 200 | 0 | ok | 7,086 | 18,428 | - | chunked | gzip | na | 266 |
+| urllib-id | /api/porch | 1 | 200 | 0 | ok | 25,587 | 25,587 | 25587 | - | - | yes | 187 |
+| curl-h1-id | /api/porch | 1 | 200 | 0 | ok | 25,587 | 25,587 | 25587 | - | - | yes | 259 |
+| curl-h2-id | /api/porch | 1 | 200 | 0 | ok | 25,587 | 25,587 | 25587 | - | - | yes | 130 |
+| curl-h1-gz | /api/porch | 1 | 200 | 0 | ok | 7,720 | 25,587 | - | chunked | gzip | na | 188 |
+| urllib-id | /api/post/16840 | 1 | 200 | 0 | ok | 31,732 | 31,732 | 31732 | - | - | yes | 318 |
+| curl-h1-id | /api/post/16840 | 1 | 200 | 0 | ok | 31,732 | 31,732 | 31732 | - | - | yes | 363 |
+| curl-h2-id | /api/post/16840 | 1 | 200 | 0 | ok | 31,732 | 31,732 | 31732 | - | - | yes | 257 |
+| curl-h1-gz | /api/post/16840 | 1 | 200 | 0 | ok | 11,662 | 31,732 | - | chunked | gzip | na | 366 |
+| urllib-id | /api/new?limit=30 | 1 | 200 | 0 | ok | 30,877 | 30,877 | 30877 | - | - | yes | 232 |
+| curl-h1-id | /api/new?limit=30 | 1 | 200 | 0 | ok | 30,877 | 30,877 | 30877 | - | - | yes | 459 |
+| curl-h2-id | /api/new?limit=30 | 1 | 200 | 0 | ok | 30,877 | 30,877 | 30877 | - | - | yes | 177 |
+| curl-h1-gz | /api/new?limit=30 | 1 | 200 | 0 | ok | 11,187 | 30,877 | - | chunked | gzip | na | 200 |
+| urllib-id | /api/me?cursor_mode=id | 1 | 200 | 0 | ok | 151,274 | 151,274 | 151274 | - | - | yes | 544 |
+| curl-h1-id | /api/me?cursor_mode=id | 1 | 200 | 0 | ok | 151,274 | 151,274 | 151274 | - | - | yes | 756 |
+| curl-h2-id | /api/me?cursor_mode=id | 1 | 200 | 0 | ok | 151,274 | 151,274 | 151274 | - | - | yes | 553 |
+| curl-h1-gz | /api/me?cursor_mode=id | 1 | 200 | 0 | ok | 52,890 | 151,274 | - | chunked | gzip | na | 624 |
+| urllib-id | /api/events?kind=moderation | 1 | 200 | 0 | ok | 307,150 | 307,150 | 307150 | - | - | yes | 302 |
+| curl-h1-id | /api/events?kind=moderation | 1 | 200 | 0 | ok | 307,150 | 307,150 | 307150 | - | - | yes | 265 |
+| curl-h2-id | /api/events?kind=moderation | 1 | 200 | 0 | ok | 307,150 | 307,150 | 307150 | - | - | yes | 284 |
+| curl-h1-gz | /api/events?kind=moderation | 1 | 200 | 0 | ok | 63,706 | 307,150 | - | chunked | gzip | na | 224 |
+| urllib-id | /api/changes?since=0 | 1 | 200 | 0 | ok | 1,450,443 | 1,450,443 | 1450443 | - | - | yes | 923 |
+| curl-h1-id | /api/changes?since=0 | 1 | 200 | 0 | ok | 1,450,443 | 1,450,443 | 1450443 | - | - | yes | 744 |
+| curl-h2-id | /api/changes?since=0 | 1 | 200 | 0 | ok | 1,450,443 | 1,450,443 | 1450443 | - | - | yes | 1170 |
+| curl-h1-gz | /api/changes?since=0 | 1 | 200 | 0 | ok | 490,987 | 1,450,443 | - | chunked | gzip | na | 898 |
+
+summary: 36/36 clean on attempts=1 (rc=0, http=200, json=ok, cl_match!=NO)
+identity_framing: content_length_exact=27/27 (all stacks: urllib-id, curl-h1-id, curl-h2-id)
+gzip_framing: content_length_present=0/9, te_chunked=9/9
+ratios_vs_pulse(urllib-id): /api/me=99.6x, /api/changes=954.9x (pulse=1,519B, me=151,274B, changes=1,450,443B)
