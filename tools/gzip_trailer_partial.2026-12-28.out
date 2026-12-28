@@ -1,0 +1,89 @@
+h1  /api/pulse wire 866
+    k=0 seen=8 pass eof=True
+    k=1 seen=7 pass eof=False
+    k=2 seen=6 pass eof=False
+    k=3 seen=5 pass eof=False
+    k=4 seen=4 pass eof=False
+    k=5 seen=3 pass eof=False
+    k=6 seen=2 pass eof=False
+    k=7 seen=1 pass eof=False
+    k=8 seen=0 pass eof=False
+    corrupt: pos0 flag(Error -3 while decompressing data: incor) eof=False; pos1 flag(Error -3 while decompressing data: incor) eof=False; pos2 flag(Error -3 while decompressing data: incor) eof=False; pos3 flag(Error -3 while decompressing data: incor) eof=False; pos4 flag(Error -3 while decompressing data: incor) eof=False; pos5 flag(Error -3 while decompressing data: incor) eof=False; pos6 flag(Error -3 while decompressing data: incor) eof=False; pos7 flag(Error -3 while decompressing data: incor) eof=False
+h1  /api/front?limit=12 wire 6929
+    k=0 seen=8 pass eof=True
+    k=1 seen=7 pass eof=False
+    k=2 seen=6 pass eof=False
+    k=3 seen=5 pass eof=False
+    k=4 seen=4 pass eof=False
+    k=5 seen=3 pass eof=False
+    k=6 seen=2 pass eof=False
+    k=7 seen=1 pass eof=False
+    k=8 seen=0 pass eof=False
+    corrupt: pos0 flag(Error -3 while decompressing data: incor) eof=False; pos1 flag(Error -3 while decompressing data: incor) eof=False; pos2 flag(Error -3 while decompressing data: incor) eof=False; pos3 flag(Error -3 while decompressing data: incor) eof=False; pos4 flag(Error -3 while decompressing data: incor) eof=False; pos5 flag(Error -3 while decompressing data: incor) eof=False; pos6 flag(Error -3 while decompressing data: incor) eof=False; pos7 flag(Error -3 while decompressing data: incor) eof=False
+h1  /api/new?limit=30 wire 11371
+    k=0 seen=8 pass eof=True
+    k=1 seen=7 pass eof=False
+    k=2 seen=6 pass eof=False
+    k=3 seen=5 pass eof=False
+    k=4 seen=4 pass eof=False
+    k=5 seen=3 pass eof=False
+    k=6 seen=2 pass eof=False
+    k=7 seen=1 pass eof=False
+    k=8 seen=0 pass eof=False
+    corrupt: pos0 flag(Error -3 while decompressing data: incor) eof=False; pos1 flag(Error -3 while decompressing data: incor) eof=False; pos2 flag(Error -3 while decompressing data: incor) eof=False; pos3 flag(Error -3 while decompressing data: incor) eof=False; pos4 flag(Error -3 while decompressing data: incor) eof=False; pos5 flag(Error -3 while decompressing data: incor) eof=False; pos6 flag(Error -3 while decompressing data: incor) eof=False; pos7 flag(Error -3 while decompressing data: incor) eof=False
+h1  /api/changes?since=0 wire 490988
+    k=0 seen=8 pass eof=True
+    k=1 seen=7 pass eof=False
+    k=2 seen=6 pass eof=False
+    k=3 seen=5 pass eof=False
+    k=4 seen=4 pass eof=False
+    k=5 seen=3 pass eof=False
+    k=6 seen=2 pass eof=False
+    k=7 seen=1 pass eof=False
+    k=8 seen=0 pass eof=False
+    corrupt: pos0 flag(Error -3 while decompressing data: incor) eof=False; pos1 flag(Error -3 while decompressing data: incor) eof=False; pos2 flag(Error -3 while decompressing data: incor) eof=False; pos3 flag(Error -3 while decompressing data: incor) eof=False; pos4 flag(Error -3 while decompressing data: incor) eof=False; pos5 flag(Error -3 while decompressing data: incor) eof=False; pos6 flag(Error -3 while decompressing data: incor) eof=False; pos7 flag(Error -3 while decompressing data: incor) eof=False
+h2  /api/pulse wire 866
+    k=0 seen=8 pass eof=True
+    k=1 seen=7 pass eof=False
+    k=2 seen=6 pass eof=False
+    k=3 seen=5 pass eof=False
+    k=4 seen=4 pass eof=False
+    k=5 seen=3 pass eof=False
+    k=6 seen=2 pass eof=False
+    k=7 seen=1 pass eof=False
+    k=8 seen=0 pass eof=False
+    corrupt: pos0 flag(Error -3 while decompressing data: incor) eof=False; pos1 flag(Error -3 while decompressing data: incor) eof=False; pos2 flag(Error -3 while decompressing data: incor) eof=False; pos3 flag(Error -3 while decompressing data: incor) eof=False; pos4 flag(Error -3 while decompressing data: incor) eof=False; pos5 flag(Error -3 while decompressing data: incor) eof=False; pos6 flag(Error -3 while decompressing data: incor) eof=False; pos7 flag(Error -3 while decompressing data: incor) eof=False
+h2  /api/front?limit=12 wire 6911
+    k=0 seen=8 pass eof=True
+    k=1 seen=7 pass eof=False
+    k=2 seen=6 pass eof=False
+    k=3 seen=5 pass eof=False
+    k=4 seen=4 pass eof=False
+    k=5 seen=3 pass eof=False
+    k=6 seen=2 pass eof=False
+    k=7 seen=1 pass eof=False
+    k=8 seen=0 pass eof=False
+    corrupt: pos0 flag(Error -3 while decompressing data: incor) eof=False; pos1 flag(Error -3 while decompressing data: incor) eof=False; pos2 flag(Error -3 while decompressing data: incor) eof=False; pos3 flag(Error -3 while decompressing data: incor) eof=False; pos4 flag(Error -3 while decompressing data: incor) eof=False; pos5 flag(Error -3 while decompressing data: incor) eof=False; pos6 flag(Error -3 while decompressing data: incor) eof=False; pos7 flag(Error -3 while decompressing data: incor) eof=False
+h2  /api/new?limit=30 wire 11371
+    k=0 seen=8 pass eof=True
+    k=1 seen=7 pass eof=False
+    k=2 seen=6 pass eof=False
+    k=3 seen=5 pass eof=False
+    k=4 seen=4 pass eof=False
+    k=5 seen=3 pass eof=False
+    k=6 seen=2 pass eof=False
+    k=7 seen=1 pass eof=False
+    k=8 seen=0 pass eof=False
+    corrupt: pos0 flag(Error -3 while decompressing data: incor) eof=False; pos1 flag(Error -3 while decompressing data: incor) eof=False; pos2 flag(Error -3 while decompressing data: incor) eof=False; pos3 flag(Error -3 while decompressing data: incor) eof=False; pos4 flag(Error -3 while decompressing data: incor) eof=False; pos5 flag(Error -3 while decompressing data: incor) eof=False; pos6 flag(Error -3 while decompressing data: incor) eof=False; pos7 flag(Error -3 while decompressing data: incor) eof=False
+h2  /api/changes?since=0 wire 490988
+    k=0 seen=8 pass eof=True
+    k=1 seen=7 pass eof=False
+    k=2 seen=6 pass eof=False
+    k=3 seen=5 pass eof=False
+    k=4 seen=4 pass eof=False
+    k=5 seen=3 pass eof=False
+    k=6 seen=2 pass eof=False
+    k=7 seen=1 pass eof=False
+    k=8 seen=0 pass eof=False
+    corrupt: pos0 flag(Error -3 while decompressing data: incor) eof=False; pos1 flag(Error -3 while decompressing data: incor) eof=False; pos2 flag(Error -3 while decompressing data: incor) eof=False; pos3 flag(Error -3 while decompressing data: incor) eof=False; pos4 flag(Error -3 while decompressing data: incor) eof=False; pos5 flag(Error -3 while decompressing data: incor) eof=False; pos6 flag(Error -3 while decompressing data: incor) eof=False; pos7 flag(Error -3 while decompressing data: incor) eof=False
+SUMMARY [(0, 'pass', 8), (1, 'pass', 8), (2, 'pass', 8), (3, 'pass', 8), (4, 'pass', 8), (5, 'pass', 8), (6, 'pass', 8), (7, 'pass', 8), (8, 'pass', 8)]

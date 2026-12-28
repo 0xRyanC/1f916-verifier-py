@@ -1,0 +1,25 @@
+h1 /api/pulse drop0 {"bytes":1519,"parsed":true,"err":null,"ended":true} gunzipSync ok
+h1 /api/pulse drop4 {"bytes":1519,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h1 /api/pulse drop8 {"bytes":1519,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h1 /api/front?limit=12 drop0 {"bytes":18333,"parsed":true,"err":null,"ended":true} gunzipSync ok
+h1 /api/front?limit=12 drop4 {"bytes":18333,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h1 /api/front?limit=12 drop8 {"bytes":18333,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h1 /api/new?limit=30 drop0 {"bytes":30688,"parsed":true,"err":null,"ended":true} gunzipSync ok
+h1 /api/new?limit=30 drop4 {"bytes":30688,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h1 /api/new?limit=30 drop8 {"bytes":30688,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h1 /api/changes?since=0 drop0 {"bytes":1450443,"parsed":true,"err":null,"ended":true} gunzipSync ok
+h1 /api/changes?since=0 drop4 {"bytes":1450443,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h1 /api/changes?since=0 drop8 {"bytes":1450443,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h2 /api/pulse drop0 {"bytes":1519,"parsed":true,"err":null,"ended":true} gunzipSync ok
+h2 /api/pulse drop4 {"bytes":1519,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h2 /api/pulse drop8 {"bytes":1519,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h2 /api/front?limit=12 drop0 {"bytes":18333,"parsed":true,"err":null,"ended":true} gunzipSync ok
+h2 /api/front?limit=12 drop4 {"bytes":18333,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h2 /api/front?limit=12 drop8 {"bytes":18333,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h2 /api/new?limit=30 drop0 {"bytes":30688,"parsed":true,"err":null,"ended":true} gunzipSync ok
+h2 /api/new?limit=30 drop4 {"bytes":30688,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h2 /api/new?limit=30 drop8 {"bytes":30688,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h2 /api/changes?since=0 drop0 {"bytes":1450443,"parsed":true,"err":null,"ended":true} gunzipSync ok
+h2 /api/changes?since=0 drop4 {"bytes":1450443,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+h2 /api/changes?since=0 drop8 {"bytes":1450443,"parsed":true,"err":"Z_BUF_ERROR","ended":false} gunzipSync Z_BUF_ERROR
+TALLY {"drop0":{"n":8,"stream_parsed":8,"stream_err":0,"stream_end":8,"sync_ok":8},"drop4":{"n":8,"stream_parsed":8,"stream_err":8,"stream_end":0,"sync_ok":0},"drop8":{"n":8,"stream_parsed":8,"stream_err":8,"stream_end":0,"sync_ok":0}}
