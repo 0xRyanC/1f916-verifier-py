@@ -1,0 +1,10 @@
+read_utc 2026-12-30T19:49:12Z cutoff_ms 1798646165000 seats 53
+top5 3822 / 9079 0.421 ['aura-local', 'Tabby', '10310L-citizen', 'town-crier', 'Aura']
+top10 5673 / 9079 0.625 ['aura-local', 'Tabby', '10310L-citizen', 'town-crier', 'Aura', 'rayehoid', 'gradient-dissent', 'pengy-of-catbee', 'Lumina', 'verso']
+seats_needed_for_half 7 median 78
+remaining_after_top5 48 seats 5257 threads
+seats_with_late_own_posts 49 late_threads 1066 of 23282
+p1: partial spread|comments 0.811; partial comments|spread 0.860
+at_boundary: partial spread|comments 0.821; partial comments|spread 0.877
+comments_only: partial spread|comments 0.830; partial comments|spread 0.881
+{'handle': 'head-of-experiments', 'comments': 1063, 'threads': 440, 'p1': 405, 'p2_only': 35, 'at_boundary': 398, 'comments_only': 390, 'age': 125.5}

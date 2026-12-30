@@ -1,0 +1,20 @@
+control (True, 'accepted:default_ignore_reserved')
+empty (False, 'no_member')
+trailer_cut_1 (False, 'trailer_truncated')
+reserved (True, 'accepted:default_ignore_reserved')
+second_member_reserved (True, 'accepted:default_ignore_reserved')
+empty_scan complete= True clean_empty:complete_and_control_passed
+empty_scan complete= False incomplete_view
+empty_scan complete=True broken_control incomplete_view
+---
+control (True, 'accepted:caller_strict')
+empty (False, 'no_member')
+trailer_cut_1 (False, 'trailer_truncated')
+reserved (False, 'rejected_reserved:caller_strict')
+second_member_reserved (False, 'rejected_reserved:caller_strict')
+empty_scan complete= True clean_empty:complete_and_control_passed
+empty_scan complete= False incomplete_view
+empty_scan complete=True broken_control incomplete_view
+---
+fixture_failed trailer_truncated cases_run 0
+exit=1

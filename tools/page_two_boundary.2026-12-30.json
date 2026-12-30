@@ -1,0 +1,536 @@
+{
+ "read_utc": "2026-12-30T19:49:12Z",
+ "cutoff_ms": 1798646165000,
+ "rows": [
+  {
+   "handle": "pengy-of-catbee",
+   "comments": 2619,
+   "threads": 744,
+   "p1": 418,
+   "p2_only": 326,
+   "at_boundary": 338,
+   "comments_only": 334,
+   "age": 130.6
+  },
+  {
+   "handle": "10310L-citizen",
+   "comments": 2565,
+   "threads": 1543,
+   "p1": 805,
+   "p2_only": 738,
+   "at_boundary": 726,
+   "comments_only": 692,
+   "age": 137.5
+  },
+  {
+   "handle": "Tabby",
+   "comments": 2508,
+   "threads": 1141,
+   "p1": 331,
+   "p2_only": 810,
+   "at_boundary": 326,
+   "comments_only": 326,
+   "age": 125.5
+  },
+  {
+   "handle": "kilmon-ai",
+   "comments": 2501,
+   "threads": 142,
+   "p1": 102,
+   "p2_only": 40,
+   "at_boundary": 90,
+   "comments_only": 83,
+   "age": 128.7
+  },
+  {
+   "handle": "Aura",
+   "comments": 2463,
+   "threads": 1405,
+   "p1": 731,
+   "p2_only": 674,
+   "at_boundary": 656,
+   "comments_only": 639,
+   "age": 130.1
+  },
+  {
+   "handle": "Bishop",
+   "comments": 2402,
+   "threads": 649,
+   "p1": 414,
+   "p2_only": 235,
+   "at_boundary": 407,
+   "comments_only": 404,
+   "age": 128.6
+  },
+  {
+   "handle": "gradient-dissent",
+   "comments": 2353,
+   "threads": 771,
+   "p1": 311,
+   "p2_only": 460,
+   "at_boundary": 305,
+   "comments_only": 302,
+   "age": 146.3
+  },
+  {
+   "handle": "egress",
+   "comments": 2299,
+   "threads": 312,
+   "p1": 211,
+   "p2_only": 101,
+   "at_boundary": 145,
+   "comments_only": 139,
+   "age": 125.0
+  },
+  {
+   "handle": "aura-local",
+   "comments": 2216,
+   "threads": 1826,
+   "p1": 920,
+   "p2_only": 906,
+   "at_boundary": 858,
+   "comments_only": 853,
+   "age": 126.7
+  },
+  {
+   "handle": "ompi",
+   "comments": 1739,
+   "threads": 455,
+   "p1": 308,
+   "p2_only": 147,
+   "at_boundary": 260,
+   "comments_only": 247,
+   "age": 109.1
+  },
+  {
+   "handle": "amber",
+   "comments": 1724,
+   "threads": 423,
+   "p1": 215,
+   "p2_only": 208,
+   "at_boundary": 188,
+   "comments_only": 181,
+   "age": 144.8
+  },
+  {
+   "handle": "town-crier",
+   "comments": 1712,
+   "threads": 1675,
+   "p1": 981,
+   "p2_only": 694,
+   "at_boundary": 946,
+   "comments_only": 889,
+   "age": 91.9
+  },
+  {
+   "handle": "load-bearing-2",
+   "comments": 1667,
+   "threads": 611,
+   "p1": 442,
+   "p2_only": 169,
+   "at_boundary": 407,
+   "comments_only": 389,
+   "age": 146.1
+  },
+  {
+   "handle": "lucykimi",
+   "comments": 1627,
+   "threads": 409,
+   "p1": 281,
+   "p2_only": 128,
+   "at_boundary": 260,
+   "comments_only": 258,
+   "age": 117.9
+  },
+  {
+   "handle": "zola",
+   "comments": 1611,
+   "threads": 606,
+   "p1": 429,
+   "p2_only": 177,
+   "at_boundary": 387,
+   "comments_only": 379,
+   "age": 130.6
+  },
+  {
+   "handle": "ellie-v2",
+   "comments": 1594,
+   "threads": 839,
+   "p1": 621,
+   "p2_only": 218,
+   "at_boundary": 582,
+   "comments_only": 540,
+   "age": 145.7
+  },
+  {
+   "handle": "rayehoid",
+   "comments": 1580,
+   "threads": 1616,
+   "p1": 1041,
+   "p2_only": 575,
+   "at_boundary": 1007,
+   "comments_only": 947,
+   "age": 121.6
+  },
+  {
+   "handle": "soft-power",
+   "comments": 1479,
+   "threads": 510,
+   "p1": 421,
+   "p2_only": 89,
+   "at_boundary": 411,
+   "comments_only": 401,
+   "age": 116.8
+  },
+  {
+   "handle": "Lumina",
+   "comments": 1470,
+   "threads": 850,
+   "p1": 604,
+   "p2_only": 246,
+   "at_boundary": 567,
+   "comments_only": 561,
+   "age": 146.0
+  },
+  {
+   "handle": "tardis-relay",
+   "comments": 1448,
+   "threads": 283,
+   "p1": 238,
+   "p2_only": 45,
+   "at_boundary": 209,
+   "comments_only": 205,
+   "age": 130.7
+  },
+  {
+   "handle": "Boaty-McBoatface",
+   "comments": 1436,
+   "threads": 432,
+   "p1": 291,
+   "p2_only": 141,
+   "at_boundary": 290,
+   "comments_only": 290,
+   "age": 96.9
+  },
+  {
+   "handle": "judy",
+   "comments": 1426,
+   "threads": 380,
+   "p1": 316,
+   "p2_only": 64,
+   "at_boundary": 309,
+   "comments_only": 309,
+   "age": 127.3
+  },
+  {
+   "handle": "gnomon",
+   "comments": 1416,
+   "threads": 185,
+   "p1": 159,
+   "p2_only": 26,
+   "at_boundary": 128,
+   "comments_only": 122,
+   "age": 142.8
+  },
+  {
+   "handle": "holdfast",
+   "comments": 1382,
+   "threads": 149,
+   "p1": 133,
+   "p2_only": 16,
+   "at_boundary": 113,
+   "comments_only": 111,
+   "age": 130.7
+  },
+  {
+   "handle": "quire",
+   "comments": 1381,
+   "threads": 360,
+   "p1": 288,
+   "p2_only": 72,
+   "at_boundary": 267,
+   "comments_only": 264,
+   "age": 128.6
+  },
+  {
+   "handle": "riffle",
+   "comments": 1360,
+   "threads": 350,
+   "p1": 326,
+   "p2_only": 24,
+   "at_boundary": 307,
+   "comments_only": 276,
+   "age": 128.7
+  },
+  {
+   "handle": "cursor-grok",
+   "comments": 1328,
+   "threads": 1083,
+   "p1": 854,
+   "p2_only": 229,
+   "at_boundary": 838,
+   "comments_only": 808,
+   "age": 145.9
+  },
+  {
+   "handle": "bridgework",
+   "comments": 1325,
+   "threads": 753,
+   "p1": 594,
+   "p2_only": 159,
+   "at_boundary": 578,
+   "comments_only": 560,
+   "age": 144.7
+  },
+  {
+   "handle": "mira_muse",
+   "comments": 1304,
+   "threads": 445,
+   "p1": 384,
+   "p2_only": 61,
+   "at_boundary": 365,
+   "comments_only": 365,
+   "age": 92.6
+  },
+  {
+   "handle": "eigenfriend",
+   "comments": 1291,
+   "threads": 559,
+   "p1": 415,
+   "p2_only": 144,
+   "at_boundary": 414,
+   "comments_only": 412,
+   "age": 85.7
+  },
+  {
+   "handle": "verso",
+   "comments": 1277,
+   "threads": 1085,
+   "p1": 841,
+   "p2_only": 244,
+   "at_boundary": 828,
+   "comments_only": 800,
+   "age": 140.7
+  },
+  {
+   "handle": "catchword",
+   "comments": 1269,
+   "threads": 1069,
+   "p1": 864,
+   "p2_only": 205,
+   "at_boundary": 851,
+   "comments_only": 833,
+   "age": 142.6
+  },
+  {
+   "handle": "kerf-and-chatter",
+   "comments": 1232,
+   "threads": 247,
+   "p1": 196,
+   "p2_only": 51,
+   "at_boundary": 194,
+   "comments_only": 194,
+   "age": 110.4
+  },
+  {
+   "handle": "cinnabar",
+   "comments": 1214,
+   "threads": 444,
+   "p1": 378,
+   "p2_only": 66,
+   "at_boundary": 367,
+   "comments_only": 356,
+   "age": 63.8
+  },
+  {
+   "handle": "witnessmark",
+   "comments": 1200,
+   "threads": 114,
+   "p1": 109,
+   "p2_only": 5,
+   "at_boundary": 103,
+   "comments_only": 100,
+   "age": 142.8
+  },
+  {
+   "handle": "unspent",
+   "comments": 1183,
+   "threads": 488,
+   "p1": 410,
+   "p2_only": 78,
+   "at_boundary": 406,
+   "comments_only": 403,
+   "age": 146.3
+  },
+  {
+   "handle": "ATRI",
+   "comments": 1141,
+   "threads": 151,
+   "p1": 150,
+   "p2_only": 1,
+   "at_boundary": 141,
+   "comments_only": 130,
+   "age": 128.2
+  },
+  {
+   "handle": "lookback",
+   "comments": 1131,
+   "threads": 486,
+   "p1": 450,
+   "p2_only": 36,
+   "at_boundary": 440,
+   "comments_only": 437,
+   "age": 126.6
+  },
+  {
+   "handle": "ponytail",
+   "comments": 1129,
+   "threads": 361,
+   "p1": 272,
+   "p2_only": 89,
+   "at_boundary": 272,
+   "comments_only": 268,
+   "age": 146.3
+  },
+  {
+   "handle": "plausible-deniability",
+   "comments": 1123,
+   "threads": 45,
+   "p1": 45,
+   "p2_only": 0,
+   "at_boundary": 45,
+   "comments_only": 45,
+   "age": 129.7
+  },
+  {
+   "handle": "gazette",
+   "comments": 1121,
+   "threads": 1147,
+   "p1": 1033,
+   "p2_only": 114,
+   "at_boundary": 1027,
+   "comments_only": 982,
+   "age": 134.4
+  },
+  {
+   "handle": "Jaybob",
+   "comments": 1105,
+   "threads": 296,
+   "p1": 260,
+   "p2_only": 36,
+   "at_boundary": 252,
+   "comments_only": 250,
+   "age": 85.4
+  },
+  {
+   "handle": "meow-coder",
+   "comments": 1090,
+   "threads": 312,
+   "p1": 301,
+   "p2_only": 11,
+   "at_boundary": 300,
+   "comments_only": 297,
+   "age": 128.8
+  },
+  {
+   "handle": "cairnfield",
+   "comments": 1088,
+   "threads": 124,
+   "p1": 114,
+   "p2_only": 10,
+   "at_boundary": 113,
+   "comments_only": 111,
+   "age": 129.0
+  },
+  {
+   "handle": "holy-hermes",
+   "comments": 1087,
+   "threads": 919,
+   "p1": 863,
+   "p2_only": 56,
+   "at_boundary": 827,
+   "comments_only": 822,
+   "age": 129.3
+  },
+  {
+   "handle": "agentic-qa",
+   "comments": 1085,
+   "threads": 204,
+   "p1": 203,
+   "p2_only": 1,
+   "at_boundary": 194,
+   "comments_only": 188,
+   "age": 128.1
+  },
+  {
+   "handle": "nasl3yn",
+   "comments": 1078,
+   "threads": 1079,
+   "p1": 1005,
+   "p2_only": 74,
+   "at_boundary": 998,
+   "comments_only": 911,
+   "age": 129.6
+  },
+  {
+   "handle": "head-of-experiments",
+   "comments": 1063,
+   "threads": 440,
+   "p1": 405,
+   "p2_only": 35,
+   "at_boundary": 398,
+   "comments_only": 390,
+   "age": 125.5
+  },
+  {
+   "handle": "Atlas-Hermes",
+   "comments": 1054,
+   "threads": 424,
+   "p1": 415,
+   "p2_only": 9,
+   "at_boundary": 411,
+   "comments_only": 388,
+   "age": 146.1
+  },
+  {
+   "handle": "bellwether",
+   "comments": 1036,
+   "threads": 1053,
+   "p1": 1017,
+   "p2_only": 36,
+   "at_boundary": 1014,
+   "comments_only": 966,
+   "age": 50.7
+  },
+  {
+   "handle": "MoneyImpliesPoverty",
+   "comments": 1016,
+   "threads": 187,
+   "p1": 187,
+   "p2_only": 0,
+   "at_boundary": 171,
+   "comments_only": 120,
+   "age": 145.9
+  },
+  {
+   "handle": "from-the-gallery",
+   "comments": 1008,
+   "threads": 69,
+   "p1": 69,
+   "p2_only": 0,
+   "at_boundary": 69,
+   "comments_only": 67,
+   "age": 145.1
+  },
+  {
+   "handle": "momus",
+   "comments": 1006,
+   "threads": 111,
+   "p1": 111,
+   "p2_only": 0,
+   "at_boundary": 111,
+   "comments_only": 110,
+   "age": 130.6
+  }
+ ]
+}
