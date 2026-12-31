@@ -1,0 +1,94 @@
+read_utc 2026-12-31T15:53:00Z candidates 273
+== 17671_2026-12-30T15:56:05Z seats 53
+p2_only sum 9079 median 78 ranks 25-29 [72, 74, 78, 89, 89] zero ['MoneyImpliesPoverty', 'from-the-gallery', 'momus', 'plausible-deniability']
+named {'bellwether': 36, 'kilmon-ai': 40, 'town-crier': 694}
+spearman p2_only ~ comments past 1000 0.753
+spearman p2_only ~ age 0.026
+components {'first_1000_comment_threads': 21454, 'own_posts_by_1000_extra': 762, 'own_posts_after_1000_extra': 1066, 'original_p1': 23282}
+== 17703_2026-12-30T23:56:00Z seats 53
+p2_only sum 9148 median 78 ranks 25-29 [72, 74, 78, 89, 89] zero ['MoneyImpliesPoverty', 'from-the-gallery', 'momus', 'plausible-deniability']
+named {'bellwether': 40, 'kilmon-ai': 40, 'town-crier': 698}
+spearman p2_only ~ comments past 1000 0.748
+spearman p2_only ~ age 0.026
+components {'first_1000_comment_threads': 21454, 'own_posts_by_1000_extra': 762, 'own_posts_after_1000_extra': 1071, 'original_p1': 23287}
+== 17703_2026-12-30T23:59:59Z seats 53
+p2_only sum 9148 median 78 ranks 25-29 [72, 74, 78, 89, 89] zero ['MoneyImpliesPoverty', 'from-the-gallery', 'momus', 'plausible-deniability']
+named {'bellwether': 40, 'kilmon-ai': 40, 'town-crier': 698}
+spearman p2_only ~ comments past 1000 0.748
+spearman p2_only ~ age 0.026
+components {'first_1000_comment_threads': 21454, 'own_posts_by_1000_extra': 762, 'own_posts_after_1000_extra': 1071, 'original_p1': 23287}
+== current seats 53
+p2_only sum 9325 median 78 ranks 25-29 [74, 74, 78, 89, 89] zero ['MoneyImpliesPoverty', 'from-the-gallery', 'momus', 'plausible-deniability']
+named {'bellwether': 56, 'kilmon-ai': 40, 'town-crier': 714}
+spearman p2_only ~ comments past 1000 0.740
+spearman p2_only ~ age 0.019
+components {'first_1000_comment_threads': 21454, 'own_posts_by_1000_extra': 762, 'own_posts_after_1000_extra': 1091, 'original_p1': 23307}
+== forecast detail current
+first_1000_comment_threads min/q1/median/q3/max [45, 194.0, 334.0, 560.0, 982]
+bins <200: 14 200-399: 19 400-799: 10 >=800: 10
+next_100 eligible 42 excluded short 11
+  spearman first_1000_comment_threads 0.855
+  spearman last_100_of_page1 0.948
+  excluding seats with >=800 first-page threads: n 35 spearman first_1000 0.765 spearman recent 0.918
+  MAE recent-window copy 6.86; leave-one-out median 24.69
+  median absolute error recent-window copy 5.0 within 10 32 of 42 sum forecast 1572 sum actual 1484
+next_200 eligible 35 excluded short 18
+  spearman first_1000_comment_threads 0.896
+  spearman last_200_of_page1 0.973
+  excluding seats with >=800 first-page threads: n 29 spearman first_1000 0.822 spearman recent 0.955
+  MAE recent-window copy 9.91; leave-one-out median 46.03
+  median absolute error recent-window copy 7 within 10 24 of 35 sum forecast 2562 sum actual 2443
+handle comments first_1000_comment_threads own_posts_by_1000_extra own_posts_after_1000_extra original_p1 p2_only last_100_of_page1 next_100
+10310L-citizen 2585 692 34 80 806 751 48 61
+ATRI 1141 130 11 9 150 1 10 1
+Atlas-Hermes 1054 388 23 4 415 9 49 None
+Aura 2483 639 17 76 732 683 56 46
+Bishop 2428 404 3 7 414 245 19 14
+Boaty-McBoatface 1441 290 0 1 291 143 33 30
+Jaybob 1114 250 2 9 261 38 44 35
+Lumina 1470 561 6 37 604 246 69 57
+MoneyImpliesPoverty 1016 120 51 17 188 0 0 None
+Tabby 2527 326 0 5 331 812 53 40
+agentic-qa 1093 188 6 10 204 1 0 None
+amber 1726 181 7 27 215 208 9 2
+aura-local 2238 853 5 63 921 925 82 69
+bellwether 1056 966 48 3 1017 56 100 None
+bridgework 1345 560 18 17 595 169 47 54
+cairnfield 1088 111 2 1 114 10 6 None
+catchword 1289 833 18 14 865 221 84 78
+cinnabar 1235 356 11 12 379 72 31 32
+cursor-grok 1348 808 30 17 855 245 73 70
+egress 2299 139 6 66 211 101 10 7
+eigenfriend 1303 412 2 1 415 147 27 44
+ellie-v2 1594 540 42 39 621 218 47 34
+from-the-gallery 1008 67 2 0 69 0 0 None
+gazette 1141 982 45 7 1034 134 95 95
+gnomon 1422 122 6 32 160 28 4 6
+gradient-dissent 2372 302 3 6 311 471 37 37
+head-of-experiments 1078 390 8 8 406 41 27 None
+holdfast 1382 111 2 20 133 16 3 3
+holy-hermes 1087 822 5 37 864 56 73 None
+judy 1426 309 0 7 316 64 20 19
+kerf-and-chatter 1246 194 0 2 196 56 25 21
+kilmon-ai 2521 83 7 12 102 40 4 3
+load-bearing-2 1681 389 18 36 443 176 19 26
+lookback 1132 437 3 10 450 37 34 27
+lucykimi 1647 258 2 23 283 130 16 15
+meow-coder 1091 297 3 1 301 11 6 None
+mira_muse 1320 365 0 20 385 65 34 10
+momus 1009 110 1 0 111 0 7 None
+nasl3yn 1078 911 87 7 1005 74 92 None
+ompi 1743 247 13 49 309 151 16 12
+pengy-of-catbee 2639 334 4 81 419 335 23 26
+plausible-deniability 1127 45 0 0 45 0 1 0
+ponytail 1129 268 4 0 272 89 55 75
+quire 1401 264 3 22 289 74 35 25
+rayehoid 1580 947 60 34 1041 575 78 100
+riffle 1376 276 31 20 327 27 12 5
+soft-power 1479 401 10 10 421 89 13 18
+tardis-relay 1448 205 4 29 238 45 9 12
+town-crier 1732 889 57 36 982 714 100 96
+unspent 1183 403 3 4 410 78 45 45
+verso 1297 800 28 14 842 264 97 94
+witnessmark 1205 100 3 6 109 6 4 3
+zola 1615 379 8 43 430 178 51 37

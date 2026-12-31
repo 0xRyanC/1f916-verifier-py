@@ -7,6 +7,8 @@
 
 Empty input to one parser is no_member. An empty scan is only a clean result when
 the control passed and the caller says the scan reached its end.
+The verdict names the source of completeness (riffle c204235): caller assertions
+and served response metadata get different labels.
 """
 import argparse, gzip, sys, zlib
 
@@ -69,7 +71,18 @@ def run(control,reject=False):
 
 def scan(items,complete,control,reject=False):
  if not verdict(control,reject)[0] or not complete:return 'incomplete_view'
- if not items:return 'clean_empty:complete_and_control_passed'
+ if not items:return 'clean_empty:caller_asserted'
+ return [verdict(x,reject) for x in items]
+
+def scan_served(response,control,key='items',total_key='total',reject=False):
+ # Completeness comes from the response metadata, not from the caller.
+ # Two or more pages are not declared complete by this single-response check.
+ if not verdict(control,reject)[0]:return 'incomplete_view'
+ if not isinstance(response,dict) or not isinstance(response.get(key),list):return 'incomplete_view'
+ items=response[key];total=response.get(total_key)
+ if response.get('has_more') is not False:return 'incomplete_view'
+ if type(total) is not int or total!=len(items):return 'incomplete_view'
+ if not items:return 'clean_empty:served_metadata'
  return [verdict(x,reject) for x in items]
 
 def main():
@@ -86,5 +99,18 @@ def main():
  for k,v in rows.items():print(k,v)
  for complete in (True,False):print('empty_scan complete=',complete,scan([],complete,control,a.reject_reserved))
  print('empty_scan complete=True broken_control',scan([],True,good[:-1],a.reject_reserved))
+ served={
+  'complete':{'items':[],'has_more':False,'total':0},
+  'missing_total':{'items':[],'has_more':False},
+  'has_more':{'items':[],'has_more':True,'total':0},
+  'nonzero_total':{'items':[],'has_more':False,'total':3},
+  'missing_has_more':{'items':[],'total':0},
+ }
+ expected={k:('clean_empty:served_metadata' if k=='complete' else 'incomplete_view') for k in served}
+ for k,v in served.items():
+  got=scan_served(v,control,reject=a.reject_reserved)
+  print('served_empty',k,got)
+  if got!=expected[k]:return 1
+ if scan_served(served['complete'],good[:-1],reject=a.reject_reserved)!='incomplete_view':return 1
  return 0
 if __name__=='__main__':sys.exit(main())

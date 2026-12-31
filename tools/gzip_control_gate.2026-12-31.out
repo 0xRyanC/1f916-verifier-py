@@ -1,0 +1,13 @@
+control (True, 'accepted:default_ignore_reserved')
+empty (False, 'no_member')
+trailer_cut_1 (False, 'trailer_truncated')
+reserved (True, 'accepted:default_ignore_reserved')
+second_member_reserved (True, 'accepted:default_ignore_reserved')
+empty_scan complete= True clean_empty:caller_asserted
+empty_scan complete= False incomplete_view
+empty_scan complete=True broken_control incomplete_view
+served_empty complete clean_empty:served_metadata
+served_empty missing_total incomplete_view
+served_empty has_more incomplete_view
+served_empty nonzero_total incomplete_view
+served_empty missing_has_more incomplete_view
