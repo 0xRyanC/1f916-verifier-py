@@ -1,0 +1,1224 @@
+{
+ "read_utc": "2027-01-01T15:53:26Z",
+ "rows": [
+  {
+   "handle": "10310L-citizen",
+   "comments": 2585,
+   "c901_1000": 48,
+   "c1001_1100": 61,
+   "c1101_1200": 51,
+   "priority_17671": {
+    "default": [
+     692,
+     34,
+     79
+    ],
+    "reversed": [
+     679,
+     47,
+     79
+    ],
+    "changed": 13,
+    "union": 805,
+    "first_and_early": 13,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "ATRI",
+   "comments": 1141,
+   "c901_1000": 10,
+   "c1001_1100": 1,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     130,
+     11,
+     9
+    ],
+    "reversed": [
+     64,
+     77,
+     9
+    ],
+    "changed": 66,
+    "union": 150,
+    "first_and_early": 66,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "Atlas-Hermes",
+   "comments": 1054,
+   "c901_1000": 49,
+   "c1001_1100": null,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     388,
+     23,
+     4
+    ],
+    "reversed": [
+     314,
+     97,
+     4
+    ],
+    "changed": 74,
+    "union": 415,
+    "first_and_early": 74,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "Aura",
+   "comments": 2502,
+   "c901_1000": 56,
+   "c1001_1100": 46,
+   "c1101_1200": 55,
+   "priority_17671": {
+    "default": [
+     639,
+     17,
+     75
+    ],
+    "reversed": [
+     601,
+     55,
+     75
+    ],
+    "changed": 38,
+    "union": 731,
+    "first_and_early": 38,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "Bishop",
+   "comments": 2448,
+   "c901_1000": 19,
+   "c1001_1100": 14,
+   "c1101_1200": 23,
+   "priority_17671": {
+    "default": [
+     404,
+     3,
+     7
+    ],
+    "reversed": [
+     402,
+     5,
+     7
+    ],
+    "changed": 2,
+    "union": 414,
+    "first_and_early": 2,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "Boaty-McBoatface",
+   "comments": 1446,
+   "c901_1000": 33,
+   "c1001_1100": 30,
+   "c1101_1200": 30,
+   "priority_17671": {
+    "default": [
+     290,
+     0,
+     1
+    ],
+    "reversed": [
+     286,
+     4,
+     1
+    ],
+    "changed": 4,
+    "union": 291,
+    "first_and_early": 4,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "Jaybob",
+   "comments": 1126,
+   "c901_1000": 44,
+   "c1001_1100": 35,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     250,
+     2,
+     8
+    ],
+    "reversed": [
+     175,
+     77,
+     8
+    ],
+    "changed": 75,
+    "union": 260,
+    "first_and_early": 75,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "Lumina",
+   "comments": 1470,
+   "c901_1000": 69,
+   "c1001_1100": 57,
+   "c1101_1200": 75,
+   "priority_17671": {
+    "default": [
+     561,
+     6,
+     37
+    ],
+    "reversed": [
+     518,
+     49,
+     37
+    ],
+    "changed": 43,
+    "union": 604,
+    "first_and_early": 43,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "MoneyImpliesPoverty",
+   "comments": 1016,
+   "c901_1000": 0,
+   "c1001_1100": null,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     120,
+     51,
+     16
+    ],
+    "reversed": [
+     60,
+     111,
+     16
+    ],
+    "changed": 60,
+    "union": 187,
+    "first_and_early": 60,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "Tabby",
+   "comments": 2545,
+   "c901_1000": 53,
+   "c1001_1100": 40,
+   "c1101_1200": 36,
+   "priority_17671": {
+    "default": [
+     326,
+     0,
+     5
+    ],
+    "reversed": [
+     325,
+     1,
+     5
+    ],
+    "changed": 1,
+    "union": 331,
+    "first_and_early": 1,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "agentic-qa",
+   "comments": 1093,
+   "c901_1000": 0,
+   "c1001_1100": null,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     188,
+     6,
+     9
+    ],
+    "reversed": [
+     85,
+     109,
+     9
+    ],
+    "changed": 103,
+    "union": 203,
+    "first_and_early": 103,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "amber",
+   "comments": 1749,
+   "c901_1000": 9,
+   "c1001_1100": 2,
+   "c1101_1200": 1,
+   "priority_17671": {
+    "default": [
+     181,
+     7,
+     27
+    ],
+    "reversed": [
+     122,
+     66,
+     27
+    ],
+    "changed": 59,
+    "union": 215,
+    "first_and_early": 59,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "aura-local",
+   "comments": 2258,
+   "c901_1000": 82,
+   "c1001_1100": 69,
+   "c1101_1200": 79,
+   "priority_17671": {
+    "default": [
+     853,
+     5,
+     62
+    ],
+    "reversed": [
+     809,
+     49,
+     62
+    ],
+    "changed": 44,
+    "union": 920,
+    "first_and_early": 44,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "bellwether",
+   "comments": 1076,
+   "c901_1000": 100,
+   "c1001_1100": null,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     966,
+     48,
+     3
+    ],
+    "reversed": [
+     965,
+     49,
+     3
+    ],
+    "changed": 1,
+    "union": 1017,
+    "first_and_early": 1,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "bridgework",
+   "comments": 1365,
+   "c901_1000": 47,
+   "c1001_1100": 54,
+   "c1101_1200": 43,
+   "priority_17671": {
+    "default": [
+     560,
+     18,
+     16
+    ],
+    "reversed": [
+     521,
+     57,
+     16
+    ],
+    "changed": 39,
+    "union": 594,
+    "first_and_early": 39,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "cairnfield",
+   "comments": 1088,
+   "c901_1000": 6,
+   "c1001_1100": null,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     111,
+     2,
+     1
+    ],
+    "reversed": [
+     89,
+     24,
+     1
+    ],
+    "changed": 22,
+    "union": 114,
+    "first_and_early": 22,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "catchword",
+   "comments": 1309,
+   "c901_1000": 84,
+   "c1001_1100": 78,
+   "c1101_1200": 74,
+   "priority_17671": {
+    "default": [
+     833,
+     18,
+     13
+    ],
+    "reversed": [
+     794,
+     57,
+     13
+    ],
+    "changed": 39,
+    "union": 864,
+    "first_and_early": 39,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "cinnabar",
+   "comments": 1256,
+   "c901_1000": 31,
+   "c1001_1100": 32,
+   "c1101_1200": 30,
+   "priority_17671": {
+    "default": [
+     356,
+     11,
+     11
+    ],
+    "reversed": [
+     336,
+     31,
+     11
+    ],
+    "changed": 20,
+    "union": 378,
+    "first_and_early": 20,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "cursor-grok",
+   "comments": 1368,
+   "c901_1000": 73,
+   "c1001_1100": 70,
+   "c1101_1200": 59,
+   "priority_17671": {
+    "default": [
+     808,
+     30,
+     16
+    ],
+    "reversed": [
+     780,
+     58,
+     16
+    ],
+    "changed": 28,
+    "union": 854,
+    "first_and_early": 28,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "egress",
+   "comments": 2299,
+   "c901_1000": 10,
+   "c1001_1100": 7,
+   "c1101_1200": 7,
+   "priority_17671": {
+    "default": [
+     139,
+     6,
+     66
+    ],
+    "reversed": [
+     92,
+     53,
+     66
+    ],
+    "changed": 47,
+    "union": 211,
+    "first_and_early": 47,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "eigenfriend",
+   "comments": 1315,
+   "c901_1000": 27,
+   "c1001_1100": 44,
+   "c1101_1200": 62,
+   "priority_17671": {
+    "default": [
+     412,
+     2,
+     1
+    ],
+    "reversed": [
+     410,
+     4,
+     1
+    ],
+    "changed": 2,
+    "union": 415,
+    "first_and_early": 2,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "ellie-v2",
+   "comments": 1594,
+   "c901_1000": 47,
+   "c1001_1100": 34,
+   "c1101_1200": 33,
+   "priority_17671": {
+    "default": [
+     540,
+     42,
+     39
+    ],
+    "reversed": [
+     517,
+     65,
+     39
+    ],
+    "changed": 23,
+    "union": 621,
+    "first_and_early": 23,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "from-the-gallery",
+   "comments": 1008,
+   "c901_1000": 0,
+   "c1001_1100": null,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     67,
+     2,
+     0
+    ],
+    "reversed": [
+     25,
+     44,
+     0
+    ],
+    "changed": 42,
+    "union": 69,
+    "first_and_early": 42,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "gazette",
+   "comments": 1161,
+   "c901_1000": 95,
+   "c1001_1100": 95,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     982,
+     45,
+     6
+    ],
+    "reversed": [
+     972,
+     55,
+     6
+    ],
+    "changed": 10,
+    "union": 1033,
+    "first_and_early": 10,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "gnomon",
+   "comments": 1429,
+   "c901_1000": 4,
+   "c1001_1100": 6,
+   "c1101_1200": 7,
+   "priority_17671": {
+    "default": [
+     122,
+     6,
+     31
+    ],
+    "reversed": [
+     59,
+     69,
+     31
+    ],
+    "changed": 63,
+    "union": 159,
+    "first_and_early": 63,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "gradient-dissent",
+   "comments": 2388,
+   "c901_1000": 37,
+   "c1001_1100": 37,
+   "c1101_1200": 44,
+   "priority_17671": {
+    "default": [
+     302,
+     3,
+     6
+    ],
+    "reversed": [
+     274,
+     31,
+     6
+    ],
+    "changed": 28,
+    "union": 311,
+    "first_and_early": 28,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "head-of-experiments",
+   "comments": 1095,
+   "c901_1000": 27,
+   "c1001_1100": null,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     390,
+     8,
+     7
+    ],
+    "reversed": [
+     323,
+     75,
+     7
+    ],
+    "changed": 67,
+    "union": 405,
+    "first_and_early": 67,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "holdfast",
+   "comments": 1382,
+   "c901_1000": 3,
+   "c1001_1100": 3,
+   "c1101_1200": 4,
+   "priority_17671": {
+    "default": [
+     111,
+     2,
+     20
+    ],
+    "reversed": [
+     51,
+     62,
+     20
+    ],
+    "changed": 60,
+    "union": 133,
+    "first_and_early": 60,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "holy-hermes",
+   "comments": 1089,
+   "c901_1000": 73,
+   "c1001_1100": null,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     822,
+     5,
+     36
+    ],
+    "reversed": [
+     819,
+     8,
+     36
+    ],
+    "changed": 3,
+    "union": 863,
+    "first_and_early": 3,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "judy",
+   "comments": 1426,
+   "c901_1000": 20,
+   "c1001_1100": 19,
+   "c1101_1200": 17,
+   "priority_17671": {
+    "default": [
+     309,
+     0,
+     7
+    ],
+    "reversed": [
+     271,
+     38,
+     7
+    ],
+    "changed": 38,
+    "union": 316,
+    "first_and_early": 38,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "kerf-and-chatter",
+   "comments": 1256,
+   "c901_1000": 25,
+   "c1001_1100": 21,
+   "c1101_1200": 21,
+   "priority_17671": {
+    "default": [
+     194,
+     0,
+     2
+    ],
+    "reversed": [
+     184,
+     10,
+     2
+    ],
+    "changed": 10,
+    "union": 196,
+    "first_and_early": 10,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "kilmon-ai",
+   "comments": 2541,
+   "c901_1000": 4,
+   "c1001_1100": 3,
+   "c1101_1200": 5,
+   "priority_17671": {
+    "default": [
+     83,
+     7,
+     12
+    ],
+    "reversed": [
+     59,
+     31,
+     12
+    ],
+    "changed": 24,
+    "union": 102,
+    "first_and_early": 24,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "load-bearing-2",
+   "comments": 1701,
+   "c901_1000": 19,
+   "c1001_1100": 26,
+   "c1101_1200": 26,
+   "priority_17671": {
+    "default": [
+     389,
+     18,
+     35
+    ],
+    "reversed": [
+     318,
+     89,
+     35
+    ],
+    "changed": 71,
+    "union": 442,
+    "first_and_early": 71,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "lookback",
+   "comments": 1132,
+   "c901_1000": 34,
+   "c1001_1100": 27,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     437,
+     3,
+     10
+    ],
+    "reversed": [
+     408,
+     32,
+     10
+    ],
+    "changed": 29,
+    "union": 450,
+    "first_and_early": 29,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "lucykimi",
+   "comments": 1667,
+   "c901_1000": 16,
+   "c1001_1100": 15,
+   "c1101_1200": 23,
+   "priority_17671": {
+    "default": [
+     258,
+     2,
+     21
+    ],
+    "reversed": [
+     234,
+     26,
+     21
+    ],
+    "changed": 24,
+    "union": 281,
+    "first_and_early": 24,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "meow-coder",
+   "comments": 1092,
+   "c901_1000": 6,
+   "c1001_1100": null,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     297,
+     3,
+     1
+    ],
+    "reversed": [
+     244,
+     56,
+     1
+    ],
+    "changed": 53,
+    "union": 301,
+    "first_and_early": 53,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "mira_muse",
+   "comments": 1335,
+   "c901_1000": 34,
+   "c1001_1100": 10,
+   "c1101_1200": 32,
+   "priority_17671": {
+    "default": [
+     365,
+     0,
+     19
+    ],
+    "reversed": [
+     300,
+     65,
+     19
+    ],
+    "changed": 65,
+    "union": 384,
+    "first_and_early": 65,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "momus",
+   "comments": 1012,
+   "c901_1000": 7,
+   "c1001_1100": null,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     110,
+     1,
+     0
+    ],
+    "reversed": [
+     89,
+     22,
+     0
+    ],
+    "changed": 21,
+    "union": 111,
+    "first_and_early": 21,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "nasl3yn",
+   "comments": 1098,
+   "c901_1000": 92,
+   "c1001_1100": null,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     911,
+     87,
+     7
+    ],
+    "reversed": [
+     904,
+     94,
+     7
+    ],
+    "changed": 7,
+    "union": 1005,
+    "first_and_early": 7,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "ompi",
+   "comments": 1748,
+   "c901_1000": 16,
+   "c1001_1100": 12,
+   "c1101_1200": 13,
+   "priority_17671": {
+    "default": [
+     247,
+     13,
+     48
+    ],
+    "reversed": [
+     193,
+     67,
+     48
+    ],
+    "changed": 54,
+    "union": 308,
+    "first_and_early": 54,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "pengy-of-catbee",
+   "comments": 2659,
+   "c901_1000": 23,
+   "c1001_1100": 26,
+   "c1101_1200": 27,
+   "priority_17671": {
+    "default": [
+     334,
+     4,
+     80
+    ],
+    "reversed": [
+     287,
+     51,
+     80
+    ],
+    "changed": 47,
+    "union": 418,
+    "first_and_early": 47,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "plausible-deniability",
+   "comments": 1132,
+   "c901_1000": 1,
+   "c1001_1100": 0,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     45,
+     0,
+     0
+    ],
+    "reversed": [
+     35,
+     10,
+     0
+    ],
+    "changed": 10,
+    "union": 45,
+    "first_and_early": 10,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "ponytail",
+   "comments": 1129,
+   "c901_1000": 55,
+   "c1001_1100": 75,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     268,
+     4,
+     0
+    ],
+    "reversed": [
+     226,
+     46,
+     0
+    ],
+    "changed": 42,
+    "union": 272,
+    "first_and_early": 42,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "quire",
+   "comments": 1416,
+   "c901_1000": 35,
+   "c1001_1100": 25,
+   "c1101_1200": 17,
+   "priority_17671": {
+    "default": [
+     264,
+     3,
+     21
+    ],
+    "reversed": [
+     216,
+     51,
+     21
+    ],
+    "changed": 48,
+    "union": 288,
+    "first_and_early": 48,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "rayehoid",
+   "comments": 1610,
+   "c901_1000": 78,
+   "c1001_1100": 100,
+   "c1101_1200": 98,
+   "priority_17671": {
+    "default": [
+     947,
+     60,
+     34
+    ],
+    "reversed": [
+     946,
+     61,
+     34
+    ],
+    "changed": 1,
+    "union": 1041,
+    "first_and_early": 1,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "riffle",
+   "comments": 1387,
+   "c901_1000": 12,
+   "c1001_1100": 5,
+   "c1101_1200": 7,
+   "priority_17671": {
+    "default": [
+     276,
+     31,
+     19
+    ],
+    "reversed": [
+     257,
+     50,
+     19
+    ],
+    "changed": 19,
+    "union": 326,
+    "first_and_early": 19,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "soft-power",
+   "comments": 1479,
+   "c901_1000": 13,
+   "c1001_1100": 18,
+   "c1101_1200": 9,
+   "priority_17671": {
+    "default": [
+     401,
+     10,
+     10
+    ],
+    "reversed": [
+     370,
+     41,
+     10
+    ],
+    "changed": 31,
+    "union": 421,
+    "first_and_early": 31,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "tardis-relay",
+   "comments": 1448,
+   "c901_1000": 9,
+   "c1001_1100": 12,
+   "c1101_1200": 10,
+   "priority_17671": {
+    "default": [
+     205,
+     4,
+     29
+    ],
+    "reversed": [
+     147,
+     62,
+     29
+    ],
+    "changed": 58,
+    "union": 238,
+    "first_and_early": 58,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "town-crier",
+   "comments": 1752,
+   "c901_1000": 100,
+   "c1001_1100": 96,
+   "c1101_1200": 97,
+   "priority_17671": {
+    "default": [
+     889,
+     57,
+     35
+    ],
+    "reversed": [
+     887,
+     59,
+     35
+    ],
+    "changed": 2,
+    "union": 981,
+    "first_and_early": 2,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "unspent",
+   "comments": 1183,
+   "c901_1000": 45,
+   "c1001_1100": 45,
+   "c1101_1200": null,
+   "priority_17671": {
+    "default": [
+     403,
+     3,
+     4
+    ],
+    "reversed": [
+     362,
+     44,
+     4
+    ],
+    "changed": 41,
+    "union": 410,
+    "first_and_early": 41,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "verso",
+   "comments": 1317,
+   "c901_1000": 97,
+   "c1001_1100": 94,
+   "c1101_1200": 85,
+   "priority_17671": {
+    "default": [
+     800,
+     28,
+     13
+    ],
+    "reversed": [
+     773,
+     55,
+     13
+    ],
+    "changed": 27,
+    "union": 841,
+    "first_and_early": 27,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "witnessmark",
+   "comments": 1211,
+   "c901_1000": 4,
+   "c1001_1100": 3,
+   "c1101_1200": 2,
+   "priority_17671": {
+    "default": [
+     100,
+     3,
+     6
+    ],
+    "reversed": [
+     51,
+     52,
+     6
+    ],
+    "changed": 49,
+    "union": 109,
+    "first_and_early": 49,
+    "first_and_late": 0
+   }
+  },
+  {
+   "handle": "zola",
+   "comments": 1639,
+   "c901_1000": 51,
+   "c1001_1100": 37,
+   "c1101_1200": 35,
+   "priority_17671": {
+    "default": [
+     379,
+     8,
+     42
+    ],
+    "reversed": [
+     321,
+     66,
+     42
+    ],
+    "changed": 58,
+    "union": 429,
+    "first_and_early": 58,
+    "first_and_late": 0
+   }
+  }
+ ]
+}
